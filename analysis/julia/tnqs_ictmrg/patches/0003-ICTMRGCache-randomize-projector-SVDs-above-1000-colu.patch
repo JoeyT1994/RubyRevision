@@ -1,0 +1,49 @@
+From 626d8d96c70f7dad8ad20244b98cacba313c19b9 Mon Sep 17 00:00:00 2001
+From: Joseph Tindall <jtindall@flatironinstitute.org>
+Date: Thu, 3 Dec 2026 12:35:39 -0500
+Subject: [PATCH 3/3] ICTMRGCache: randomize projector SVDs above 1000 columns,
+ flush verbose output, rename cut_projectors
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/MessagePassing/ictmrg.jl | 10 ++++++----
+ 1 file changed, 6 insertions(+), 4 deletions(-)
+
+diff --git a/src/MessagePassing/ictmrg.jl b/src/MessagePassing/ictmrg.jl
+index 3d1a4a5..6909e09 100644
+--- a/src/MessagePassing/ictmrg.jl
++++ b/src/MessagePassing/ictmrg.jl
+@@ -170,17 +170,18 @@ function west_projectors(cache::ICTMRGCache, r, i, j, Q, mode)
+     # the halves meet on the cut, and on the east cut, which the projectors don't cut
+     rest = setdiff(commoninds(upper, lower), ins)
+     lower = replaceinds(lower, rest, sim.(rest))
+-    return half_projectors(upper / norm(upper), lower / norm(lower), ins, cache.env_maxdim)
++    return cut_projectors(upper / norm(upper), lower / norm(lower), ins, cache.env_maxdim)
+ end
+ 
+ # Above this many columns the truncated SVD of the halves' product is randomized.
+-const RANDOMIZED_SVD = Ref(2000)
++const RANDOMIZED_SVD = Ref(1000)
+ 
+ # The projector pair at a cut, as `projector_pair` returns it, from the halves A (its P_A side) and B
+ # meeting on the legs `ins`: with Aᵀ B = U S V† truncated to `maxdim` (and `rtol`), P_A = B V S^(-1/2)
+ # and P_B = A Ū S^(-1/2). Large products are never formed: their leading singular vectors are found
+-# by a randomized range finder with power iterations (Halko, Martinsson & Tropp).
+-function half_projectors(A, B, ins, maxdim; rtol = 1.0e-12, oversample = 16, power = 2)
++# by a randomized range finder with power iterations (Halko, Martinsson & Tropp). The factorization
++# runs on dense host arrays, as the ring solver of the :eig projector in ctmrg.jl does.
++function cut_projectors(A, B, ins, maxdim; rtol = 1.0e-12, oversample = 16, power = 2)
+     ra, rb = uniqueinds(A, ins), uniqueinds(B, ins)
+     n, na, nb = prod(dim, ins), prod(dim, ra; init = 1), prod(dim, rb; init = 1)
+     matrix(t, rows, cols) = reshape(Array(array(t, [rows; cols]...)), prod(dim, rows; init = 1), prod(dim, cols; init = 1))
+@@ -298,6 +299,7 @@ function update(
+         change = isnothing(previous) ? Inf : isnothing(observable) ? spectrum_change(current, previous) : abs(current - previous)
+         previous = current
+         verbose && println("  iCTMRG sweep $n ($mode, χ ≤ $(maximum(maximum, values(boundary_dims(cache))))): Δ$(isnothing(observable) ? "(corner spectra)" : " = $current,") $change ($(round(t; digits = 2)) s)")
++        verbose && flush(stdout)
+         n >= miniter && !growing && change <= tolerance && return cache
+     end
+     isnothing(tolerance) || (verbose ? println("iCTMRG did not converge to $tolerance in $maxiter sweeps") : @warn("iCTMRG did not converge to $tolerance in $maxiter sweeps"))
+-- 
+2.52.1
+

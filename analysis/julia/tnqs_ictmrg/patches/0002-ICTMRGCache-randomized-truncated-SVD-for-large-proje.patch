@@ -1,0 +1,190 @@
+From c420ea50da5cb7b1fbab75d8d7f3e04860f4f37c Mon Sep 17 00:00:00 2001
+From: Joseph Tindall <jtindall@flatironinstitute.org>
+Date: Thu, 3 Dec 2026 11:17:45 -0500
+Subject: [PATCH 2/3] ICTMRGCache: randomized truncated SVD for large
+ projectors, convergence on an observable, tests
+
+Projectors come from half_projectors: the truncated SVD of the halves'
+product, randomized (range finder with power iterations) above 2000
+columns, which never forms the product. update takes an optional
+observable to converge on instead of the corner spectra. Tests: honeycomb
+Ising free energy (six-site brick-wall cell) and square-lattice Ising
+(3 x 3 cell) against the exact results, and a product state.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/MessagePassing/ictmrg.jl | 53 ++++++++++++++++++++++++++-----
+ test/runtests.jl             |  1 +
+ test/test_ictmrg.jl          | 61 ++++++++++++++++++++++++++++++++++++
+ 3 files changed, 108 insertions(+), 7 deletions(-)
+ create mode 100644 test/test_ictmrg.jl
+
+diff --git a/src/MessagePassing/ictmrg.jl b/src/MessagePassing/ictmrg.jl
+index 2d96714..3d1a4a5 100644
+--- a/src/MessagePassing/ictmrg.jl
++++ b/src/MessagePassing/ictmrg.jl
+@@ -170,7 +170,45 @@ function west_projectors(cache::ICTMRGCache, r, i, j, Q, mode)
+     # the halves meet on the cut, and on the east cut, which the projectors don't cut
+     rest = setdiff(commoninds(upper, lower), ins)
+     lower = replaceinds(lower, rest, sim.(rest))
+-    return projector_pair([upper / norm(upper)], [lower / norm(lower)], ins, cache.env_maxdim)
++    return half_projectors(upper / norm(upper), lower / norm(lower), ins, cache.env_maxdim)
++end
++
++# Above this many columns the truncated SVD of the halves' product is randomized.
++const RANDOMIZED_SVD = Ref(2000)
++
++# The projector pair at a cut, as `projector_pair` returns it, from the halves A (its P_A side) and B
++# meeting on the legs `ins`: with Aᵀ B = U S V† truncated to `maxdim` (and `rtol`), P_A = B V S^(-1/2)
++# and P_B = A Ū S^(-1/2). Large products are never formed: their leading singular vectors are found
++# by a randomized range finder with power iterations (Halko, Martinsson & Tropp).
++function half_projectors(A, B, ins, maxdim; rtol = 1.0e-12, oversample = 16, power = 2)
++    ra, rb = uniqueinds(A, ins), uniqueinds(B, ins)
++    n, na, nb = prod(dim, ins), prod(dim, ra; init = 1), prod(dim, rb; init = 1)
++    matrix(t, rows, cols) = reshape(Array(array(t, [rows; cols]...)), prod(dim, rows; init = 1), prod(dim, cols; init = 1))
++    Am, Bm = matrix(A, ins, ra), matrix(B, ins, rb)
++    k = min(maxdim + oversample, na, nb)
++    if min(na, nb) <= RANDOMIZED_SVD[] || 2k >= min(na, nb)
++        F = svd(transpose(Am) * Bm)
++        U, S, V = F.U, F.S, F.V
++    else
++        # range of M = Aᵀ B, M' = B' Ā
++        rng = Xoshiro(na + nb)
++        Y = transpose(Am) * (Bm * randn(rng, eltype(Bm), nb, k))
++        for _ in 1:power
++            Q = Matrix(qr(Y).Q)
++            Z = Matrix(qr(Bm' * (conj(Am) * Q)).Q)
++            Y = transpose(Am) * (Bm * Z)
++        end
++        Q = Matrix(qr(Y).Q)
++        F = svd(transpose(Am * conj(Q)) * Bm)
++        U, S, V = Q * F.U, F.S, F.V
++    end
++    keep = max(1, min(maxdim, count(>(rtol * S[1]), S)))
++    U, S, V = U[:, 1:keep], S[1:keep], V[:, 1:keep]
++    w = new_index(keep; tags = "Link,ictm")
++    whiten = Diagonal(inv.(sqrt.(S)))
++    PA = from_array(reshape(Bm * V * whiten, dim.(ins)..., keep), [ins; w])
++    PB = from_array(reshape(Am * conj(U) * whiten, dim.(ins)..., keep), [ins; dag(w)])
++    return adapt_like(A, PA), adapt_like(A, PB), w
+ end
+ 
+ # The west boundary of column i absorbs it, becoming that of column i + 1.
+@@ -227,10 +265,11 @@ function spectrum_change(a, b)
+ end
+ 
+ """
+-    update(cache::ICTMRGCache; projector = :full, tolerance = 1e-10, maxiter = 100, miniter = 3, verbose = false)
++    update(cache::ICTMRGCache; projector = :full, observable = nothing, tolerance = 1e-10, maxiter = 100, miniter = 3, verbose = false)
+ 
+ Sweep the boundary of an `ICTMRGCache` until the singular values of its corners (normalised to sum
+-one) change by less than `tolerance` (largest l¹ change over the corners), or for `maxiter` sweeps.
++one) change by less than `tolerance` (largest l¹ change over the corners), or `observable(cache)`
++(a number) does if it is given, or for `maxiter` sweeps.
+ 
+ # Keyword Arguments
+ - `projector::Symbol = :full`: `:full` (Corboz et al.) projectors from the 2 × 2 block of enlarged
+@@ -242,7 +281,7 @@ one) change by less than `tolerance` (largest l¹ change over the corners), or f
+ - An updated copy of the cache.
+ """
+ function update(
+-        cache::ICTMRGCache; projector::Symbol = :full, tolerance::Union{Real, Nothing} = 1.0e-10,
++        cache::ICTMRGCache; projector::Symbol = :full, observable = nothing, tolerance::Union{Real, Nothing} = 1.0e-10,
+         maxiter::Integer = 100, miniter::Integer = 3, verbose::Bool = false
+     )
+     projector in (:full, :half) || throw(ArgumentError("projector must be :full or :half, got $(repr(projector))"))
+@@ -255,10 +294,10 @@ function update(
+         t = @elapsed sweep!(cache; mode)
+         growing &= boundary_dims(cache) != before
+         isnothing(tolerance) && continue
+-        current = corner_spectra(cache)
+-        change = isnothing(previous) ? Inf : spectrum_change(current, previous)
++        current = isnothing(observable) ? corner_spectra(cache) : observable(cache)
++        change = isnothing(previous) ? Inf : isnothing(observable) ? spectrum_change(current, previous) : abs(current - previous)
+         previous = current
+-        verbose && println("  iCTMRG sweep $n ($mode, χ ≤ $(maximum(maximum, values(boundary_dims(cache))))): Δ(corner spectra) = $change ($(round(t; digits = 2)) s)")
++        verbose && println("  iCTMRG sweep $n ($mode, χ ≤ $(maximum(maximum, values(boundary_dims(cache))))): Δ$(isnothing(observable) ? "(corner spectra)" : " = $current,") $change ($(round(t; digits = 2)) s)")
+         n >= miniter && !growing && change <= tolerance && return cache
+     end
+     isnothing(tolerance) || (verbose ? println("iCTMRG did not converge to $tolerance in $maxiter sweeps") : @warn("iCTMRG did not converge to $tolerance in $maxiter sweeps"))
+diff --git a/test/runtests.jl b/test/runtests.jl
+index 7acc1cf..0ea0bf5 100644
+--- a/test/runtests.jl
++++ b/test/runtests.jl
+@@ -13,5 +13,6 @@ using Test
+     include("test_truncate.jl")
+     include("test_contraction_sequences.jl")
+     include("test_ctmrg.jl")
++    include("test_ictmrg.jl")
+     include("test_circuit_import.jl")
+ end
+diff --git a/test/test_ictmrg.jl b/test/test_ictmrg.jl
+new file mode 100644
+index 0000000..3566731
+--- /dev/null
++++ b/test/test_ictmrg.jl
+@@ -0,0 +1,61 @@
++@eval module $(gensym())
++using TensorNetworkQuantumSimulator
++using TensorNetworkQuantumSimulator: ICTMRGCache, brickwall, freenergy, site_rdm, prime
++using Graphs: add_edge!
++using NamedGraphs: NamedGraph, NamedEdge
++using Random
++using Test: @testset, @test
++
++# The honeycomb lattice with a six-site cell (the sites around a hexagon, and the chords between
++# opposite ones), drawn as a 6 × 2 brick wall.
++function hexagon_cell()
++    g = NamedGraph(collect(1:6))
++    for i in 1:6
++        add_edge!(g, NamedEdge(i => mod1(i + 1, 6)))
++    end
++    for i in 1:3
++        add_edge!(g, NamedEdge(i => i + 3))
++    end
++    return g, [1 4; 2 3; 5 6; 4 1; 3 2; 6 5]
++end
++
++# exact −βf per site of the honeycomb Ising model (Houtappel), by quadrature
++function honeycomb_lnz(K; n = 400)
++    c, s = cosh(2K), sinh(2K)
++    acc = sum(log(c^3 + 1 - s^2 * (cos(a) + cos(b) + cos(a + b))) for a in (2π / n) .* ((1:n) .- 0.5), b in (2π / n) .* ((1:n) .- 0.5))
++    return 0.75 * log(2) + acc / n^2 / 4
++end
++
++@testset "iCTMRG: honeycomb Ising free energy at K = $K" for K in (0.4, 0.9)
++    g, cell = hexagon_cell()
++    tn = ising_partitionfunction(g, K)
++    cache = update(ICTMRGCache(tn, cell, 16; bond = brickwall); tolerance = 1.0e-8, maxiter = 100)
++    @test real(freenergy(cache)) ≈ -honeycomb_lnz(K) atol = 1.0e-9
++end
++
++@testset "iCTMRG: square lattice Ising, 1 × 1 cell tiled 3 × 3" begin
++    # the 3 × 3 torus is the cell graph of the square lattice with a 3 × 3 unit cell
++    g = named_grid((3, 3); periodic = true)
++    K = 0.3
++    tn = ising_partitionfunction(g, K)
++    cell = [(x, y) for x in 1:3, y in 1:3]
++    cache = update(ICTMRGCache(tn, cell, 16); tolerance = 1.0e-8, maxiter = 100)
++    # Onsager: −βf = ln 2 + 1/(8π²) ∫∫ ln[cosh²(2K) − sinh(2K)(cos a + cos b)]
++    n = 200
++    θ = (2π / n) .* ((1:n) .- 0.5)
++    f = -(log(2) + sum(log(cosh(2K)^2 - sinh(2K) * (cos(a) + cos(b))) for a in θ, b in θ) / n^2 / 2)
++    @test real(freenergy(cache)) ≈ f atol = 1.0e-8
++end
++
++@testset "iCTMRG: a product state is exact" begin
++    Random.seed!(1)
++    g, cell = hexagon_cell()
++    ψ = random_tensornetworkstate(ComplexF64, g, "S=1/2"; bond_dimension = 1)
++    cache = update(ICTMRGCache(ψ, cell, 4; bond = brickwall); maxiter = 10)
++    for x in 1:6, y in 1:2
++        v = cell[x, y]
++        @test Array(site_rdm(cache, (x, y)), siteinds(ψ, v)..., prime.(siteinds(ψ, v))...) ≈
++            Array(reduced_density_matrix(ψ, [v]; alg = "bp"), siteinds(ψ, v)..., prime.(siteinds(ψ, v))...)
++    end
++end
++end
+-- 
+2.52.1
+
