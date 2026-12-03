@@ -1,0 +1,3 @@
+[submodule "FiniteT_Ruby_Lattice/resub"]
+	path = FiniteT_Ruby_Lattice/resub
+	url = git@github.com:JoeyT1994/Ruby-TN-Revision.git
