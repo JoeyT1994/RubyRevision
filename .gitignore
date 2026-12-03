@@ -1,0 +1,20 @@
+# data and checkpoints live on ceph (/mnt/home/jtindall/ceph/Data/Ruby, .../RubyLattice)
+*.npz
+*.jld2
+*.h5
+# archives and third-party papers
+*.zip
+# LaTeX build products
+*.aux
+*.blg
+*.out
+*.log
+*Notes.bib
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+# Python / misc
+__pycache__/
+*.pyc
+.DS_Store
+.claude/
