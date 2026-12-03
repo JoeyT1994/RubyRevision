@@ -38,7 +38,7 @@ up = (H12 >= 2.35); dn = (H12 <= 2.4)                       # where each branch 
 C0, C12 = plt.get_cmap('rocket')(0.25), plt.get_cmap('rocket')(0.62)
 fig = plt.figure(figsize=(26, 6.0))
 G = fig.add_gridspec(1, 3, width_ratios=[0.9, 1.1, 1.3], wspace=0.24)
-gA = G[0].subgridspec(1, 2, wspace=0.05); gB = G[1].subgridspec(1, 2, width_ratios=[1.6, 1], wspace=0.05)
+gA = G[0].subgridspec(1, 2, wspace=0.12); gB = G[1].subgridspec(1, 2, width_ratios=[1.6, 1], wspace=0.12)
 # ---------- A. gaps ----------
 g0 = gaps0((hs >= 0.1) & (hs <= 0.425))
 a1 = fig.add_subplot(gA[0]); a2 = fig.add_subplot(gA[1], sharey=a1)
@@ -50,10 +50,10 @@ a1.set(xlim=(0, 0.46), ylim=(0, 0.25), ylabel=r'$\Delta/J$'); a1.set_xticks([0, 
 a2.set(xlim=(2.17, 2.53)); a2.set_xticks([2.2, 2.35, 2.5]); a2.set_xticklabels([r'$2.2$', '', r'$2.5$']); plt.setp(a2.get_yticklabels(), visible=False)
 a1.legend(loc='lower left', fontsize=fs - 5, handlelength=1.3, borderpad=0.3, labelspacing=0.2)
 a2.legend(loc='upper center', fontsize=fs - 6, handlelength=1.0, borderpad=0.3, labelspacing=0.2, handletextpad=0.3)
-a1.text(0.95, 0.95, r'$m_z = 0$', transform=a1.transAxes, va='top', ha='right', fontsize=fs - 3)
-a2.text(0.5, 0.06, r'$m_z = \frac{1}{2}$', transform=a2.transAxes, va='bottom', ha='center', fontsize=fs - 3)
+a1.set_title(r'$m_z = 0$', fontsize=fs - 2)
+a2.set_title(r'$m_z = \frac{1}{2}$', fontsize=fs - 2)
 a1.set_xlabel(r'$h/J$', x=1.04)
-a1.text(1.04, 1.03, 'Gap', transform=a1.transAxes, ha='center', va='bottom', fontsize=fs + 2); label(a1, 'A', x=-0.42)
+a1.text(1.06, 1.13, 'Gap', transform=a1.transAxes, ha='center', va='bottom', fontsize=fs + 2); label(a1, 'A', x=-0.42, y=1.13)
 # ---------- B. carrier spin ----------
 def s_ratio(B, h1, h2, m1, m2):
     f = lambda s: np.log(np.sinh(B * s * h2) / np.sinh(B * s * h1)) - np.log(m2 / m1)
@@ -82,11 +82,10 @@ for D, mk, runs in ((64, 's', [((0.125, 0.175), '50.0'), ((0.225, 0.275), '45.0'
                 label=(r'$D = %d$, $\beta J = 40$' % D) if h1 == 0.125 else None)
 c0.set(xlim=(0.03, 0.37), ylim=(0.3, 1.1), ylabel=r'$s$'); c0.set_xticks([0.1, 0.2, 0.3]); c0.set_xlabel(r'$h/J$', x=0.81)
 c0.legend(loc='center', bbox_to_anchor=(0.6, 0.64), fontsize=fs - 6, ncol=1, handlelength=1.4, labelspacing=0.2, borderpad=0.3)
-c0.text(0.97, 0.05, r'$m_z = 0$', transform=c0.transAxes, ha='right', va='bottom', fontsize=fs - 3)
+c0.set_title(r'$m_z = 0$', fontsize=fs - 2)
 c1.set(xlim=(2.16, 2.33)); c1.set_xticks([2.2, 2.3]); plt.setp(c1.get_yticklabels(), visible=False)
-c1.text(0.06, 0.05, r'$m_z = \frac{1}{2}$', transform=c1.transAxes, va='bottom', fontsize=fs - 3)
-c0.text(0.81, 1.03, 'Carrier Spin', transform=c0.transAxes, ha='center', va='bottom', fontsize=fs + 2); label(c0, 'B', x=-0.25)
-broken(a1, a2); broken(c0, c1)
+c1.set_title(r'$m_z = \frac{1}{2}$', fontsize=fs - 2)
+c0.text(0.83, 1.13, 'Carrier Spin', transform=c0.transAxes, ha='center', va='bottom', fontsize=fs + 2); label(c0, 'B', x=-0.25, y=1.13)
 # ---------- C. entropy ----------
 ax = fig.add_subplot(G[2])
 for (h1, h2), lab in [((0, 0.425), r'$m_z = 0$'), ((1.8, 1.875), r'$\frac{1}{3}$'), ((2.2, 2.525), r'$\frac{1}{2}$')]:
@@ -98,7 +97,7 @@ for hh in ('0.0', '2.25'):
     r = load_run(128, hh, '200.0'); ax.plot(float(hh), r['s_lc'][-1], 'D', ms=11, color='white', mec='k', mew=1.8, zorder=5, label=r'Loop corr., $D = 128$' if hh == '0.0' else None)
 ax.set(xlim=(0, 4), ylim=(0, 0.175), xlabel=r'$h/J$', ylabel=r'$s$'); ax.set_xticks([0, 1, 2, 3, 4]); ax.set_yticks([0, 0.05, 0.1, 0.15])
 ax.legend(loc='upper right', bbox_to_anchor=(0.985, 0.985), fontsize=fs - 6, handlelength=1.3, borderpad=0.3)
-ax.set_title(r'Entropy Density, $T = 0.005J$'); label(ax, 'C', x=-0.13)
+ax.set_title(r'Entropy Density, $T = 0.005J$', pad=34); label(ax, 'C', x=-0.13, y=1.13)
 save(fig, 'Fig4_stab')
 print('m=0 gaps', np.round(g0[:, :2], 3).tolist())
 print('1/2: holes', dict(zip(H12[dn], np.round(G12[dn, 1], 3))), 'particles', dict(zip(H12[up], np.round(G12[up, 0], 3))))
