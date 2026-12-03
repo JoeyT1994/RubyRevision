@@ -1,0 +1,10 @@
+\documentclass{standalone}
+\usepackage{lmodern}\usepackage{graphicx,amsmath,amssymb,tikz}
+\begin{document}
+\begin{tikzpicture}[x=1pt,y=1pt]
+  \node[anchor=south west,inner sep=0] at (0,0) {\includegraphics{loop_corrections.pdf}};
+  % per-spin coefficients: one hexagon and three adjacent hexagon pairs per six-spin unit cell
+  \fill[white] (523,82.2) rectangle (722,111);
+  \node[anchor=west,inner sep=0] at (525,97.5) {\fontsize{10.5}{12}\selectfont $f(\beta) = f_{\rm BP}(\beta) - \dfrac{1}{6}W_{6} - \dfrac{1}{2}W_{10} + \dots$};
+\end{tikzpicture}
+\end{document}

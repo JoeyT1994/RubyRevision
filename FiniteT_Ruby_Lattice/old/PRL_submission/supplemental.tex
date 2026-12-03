@@ -1,0 +1,138 @@
+ \documentclass[aps,prl,onecolumn,superscriptaddress,floatfix,letter,longbibliography]{revtex4-2}
+\let\olddiv\div
+\usepackage{epsfig,amsmath,amssymb,color,amsfonts,physics,microtype}
+\usepackage[bookmarks=true,colorlinks,citecolor=red]{hyperref}
+\usepackage{dsfont}
+\usepackage{wrapfig}
+\usepackage{tikz}
+\usepackage{physics}
+\usepackage{mathrsfs}
+\usepackage[export]{adjustbox}
+\usetikzlibrary{quantikz}
+\usepackage{soul}
+\usepackage{comment}
+\usepackage{ulem}
+
+
+\definecolor{darkgreen}{RGB}{1,151,0}
+\newcommand{\AM}[1]{\textcolor{teal}{[AM: #1]}}
+\newcommand{\JT}[1]{\textcolor{blue}{[JT: #1]}}
+\newcommand{\ms}[1]{\textcolor{darkgreen}{#1}}
+\newcommand{\msc}[1]{\textcolor{darkgreen}{[MS: #1]}}
+\newcommand{\mainref}[1]{\textbf{#1}}
+\begin{document}
+
+\newpage 
+\section*{Supplemental material}
+
+
+\subsection*{Belief Propagation for iTNS at finite temperature}
+We here provide an extended explanation of the use of the belief propagation (BP) algorithm on the finite temperature iTNS depicted in Fig.~\mainref{1} of the main text. Let $\rho^{\frac{1}{2}}(\beta)$ be the iTNS representation of the thermal density matrix of the system. It consists of a unit cell of two local tensors (one for each sublattice) $\rho_{a}^{\frac{1}{2}}(\beta)$ and $\rho_{b}^{\frac{1}{2}}(\beta)$, each with six spin degrees of freedom (three bra and three ket for the involved spins) and three virtual degrees of freedom connecting them to their neighboring tensors in the other sublattice. Such a unit cell can be understood as being tiled in an infinite pattern to form the full iTNS, with vertices  $\rho_{v}^{\frac{1}{2}}(\beta)$.
+
+We run the belief propagation algorithm on the `norm' network $Z= {\rm Tr}\left(\rho(\beta)\right)={\rm Tr}\left(\rho^{\frac{1}{2}}(\beta)(\rho^{\frac{1}{2}}(\beta))^{T}\right)$ formed from contracting two copies of $\rho^{\frac{1}{2}}(\beta)$ over all physical indices. 
+The local tensors of this norm network are $Z_v = \rho_{v}^{\frac{1}{2}}(\beta) \cdot \left(\rho_{v}^{\frac{1}{2}}(\beta) \right)^{\dagger}$, where the $\cdot$ implies tensor contraction over the six common indices. Since we are working with a $2$-site unit cell, $v \in \{a,b\}$.
+We emphasize the choice to represent the square root of $\rho(\beta)$ and contract  $Z={\rm Tr}\left(\rho^{\frac{1}{2}}(\beta)(\rho^{\frac{1}{2}}(\beta))^{T}\right)$ to optimize local tensors and make measurements is very deliberate. This is because the local tensors of the norm network $Z_{v}$ are positive semi-definite (PSD) when interpreted as a map from the virtual indices of the two copies of $\rho_{v}^{\frac{1}{2}}(\beta)$. The PSD property is generally important for numerical stability when approximately contracting tensor networks \cite{Cao_2017}, including with methods such as BP.
+
+To run the BP algorithm on the norm network iTNS, message tensors $M_{v \rightarrow v'}$ are introduced between the vertices of the norm network such that their indices match the two virtual indices of dimension $\chi$. These message tensors are updated according to the self-consistent rule
+\begin{equation}\label{Eq:message_up}
+    M_{v \rightarrow v'} =\left( \prod_{v''\in ({\rm neighbors}(v)/v')}M_{v'' \rightarrow v}\right)Z_v
+\end{equation}
+on the lattice which is based on making the Bethe-free energy---a tree-like approximation to $Z$ ---stationary. This update rule is illustrated in Fig. \ref{Fig:LCdiagrams}B.
+
+As we have a two site unit cell, there are only six unique message tensors that need to be specified, three leaving $Z_{a}$ towards each of its $Z_{b}$ neighbors and three leaving $Z_{b}$ towards each of its $Z_{a}$ neighbors. Note we are not assuming $C_{3v}$ symmetry in our tensors and thus we need to assign a message uniquely to each direction leaving a tensor.
+
+For numerical stability and later convenience in computing corrections to BP, we impose the normalization condition $M_{v \to v'} \cdot M_{v'\to v}=1$ after each update. Upon convergence, the messages incident to any contiguous region of the iTNS form a rank-1 approximation to its contraction around that region, directly in the thermodynamic limit.
+We use this approximation to condition the truncation down to a bond dimension $\chi$ following the application of imaginary-time gates which lower the temperature of our iTNS. We emphasize that the truncation procedure becomes exact in the limit $\chi \rightarrow \infty$ (i.e.\ the approximation is only used if truncation is performed) and thus our gate application becomes increasingly unbiased by the BP approximation with increased bond dimension. In that limit, any remaining BP approximation is in the measurement of properties of the state.
+
+
+Once the iTNS at a given temperature and bond dimension has been realized, the finite temperature expectation value of an observable $O = \prod_{v \in V}O_{v}$ with support on some set of sites $V$ can be readily computed under the BP approximation using the converged messages from Eq.~\eqref{Eq:message_up} as
+\begin{align}
+    \langle O(\beta) \rangle = \lim_{n \rightarrow \infty}\frac{1}{n}\frac{{\rm Tr}\left(\rho(\beta) O\right)}{{\rm Tr}\left(\rho(\beta)\right)} \approx \frac{\prod_{ v \in V}\left( \left(\rho_{v}^{\frac{1}{2}}(\beta) O_v \rho_{v}^{\frac{1}{2}}(\beta) \right)\prod_{ e \in \partial V}M_{e}\right)}{\prod_{ v \in V}\left( \left(\rho_{v}^{\frac{1}{2}}(\beta) \rho_{v}^{\frac{1}{2}}(\beta) \right)\prod_{e \in \partial V}M_{e}\right)}.
+    \label{eq:ObsAppendix}
+\end{align}
+where $\partial V$ is the set of edges incident from the rest of network to the region $V$. If the support of $V$ is larger than our unit cell, we simply have to stitch together copies of the unit cell and messages to span the support and perform the relevant contraction.
+
+
+With the converged messages, the BP approximation to the free energy, i.e.\ minus the log of the partition function $Z (\beta )={\rm Tr} \left( \exp \left(-\beta H \right)\right) $ can also immediately be read off
+\begin{align}
+    F_{\rm BP}(\beta)  = -\sum_{v}\log \left(Z_{v}\prod_{ v' \in {\rm neighbors}(v)}M_{v'\rightarrow v}\right)
+\end{align}
+where we have assumed normalization $M_{v \to v'} \cdot M_{v'\to v}=1$ of messages. As we only have two unique vertices in our unit cell, the free energy density directly follows as
+
+\begin{equation}
+    f_{\rm BP}(\beta)  = -\frac{1}{6}\left(\log \left(Z_{a}\prod_{ v' \in {\rm neighbors}(a)}M_{v'\rightarrow a}\right) + \log \left(Z_{b}\prod_{ v' \in {\rm neighbors}(b)}M_{v'\rightarrow b}\right)\right) \approx -\lim_{n \rightarrow \infty}\frac{1}{n}\log ({\rm Tr}(\rho(\beta)))
+\end{equation}
+with the factor of $\frac{1}{6}$ reflecting the fact we have six spins in our unit cell (three in $a$, three in $b$). This is illustrated in Fig. \ref{Fig:LCdiagrams}.
+
+
+
+Therefore, as an alternative to Eq. (\ref{eq:ObsAppendix}) expectation values of thermodynamic observables such as the energy and the magnetization can also be retrieved through simple thermodynamic equalities involving the free energy density $f(\beta) = -\frac{1}{n}\log \left( Z(\beta)\right)$ as
+\begin{align}
+    e(\beta) = \frac{\partial f(\beta)}{\partial \beta} \ \ \rm{and}\ \ m_z(\beta) =-\frac{2}{\beta}\frac{\partial f(\beta)}{\partial h}.
+\end{align}
+We always find these to be in agreement with Eq. (\ref{eq:ObsAppendix}).
+
+This latter approach is particularly amenable to the calculation of loop corrections to BP. Loop-corrected expectation values of the observables in the thermodynamic limit can indeed be directly obtained from the loop-corrected value of the free energy density.  At first order, the correction corresponds to contracting a single hexagonal plaquette of alternating $A$ and $B$ tensors together with the incoming fixed-point BP messages attached to each virtual leg. A visual representation of $f(\beta)$ along with its BP value and corrections is displayed in Fig.~\ref{Fig:LCdiagrams} and our loop-corrected observables in this work correspond to taking appropriate derivatives of $f_{\rm BP}(\beta) - \frac{1}{2}W_{6}$ \cite{evenbly2026loop}.
+
+\begin{figure}[t!]
+\centering
+\includegraphics[width=\textwidth]{Figures/loop_corrections.pdf}
+\caption{\textbf{A)} Tensor diagram for the free energy density in the thermodynamic limit. \textbf{B)} BP approximation of the partition function $Z(\beta)$. The triangles represent converged BP messages, while the solid and dashed tensors are $Z_v$ and $\rho^{\frac{1}{2}}_v$, respectively. The contracted red index in $\rho_v$ accounts for the contraction over the six physical indices on each vertex $v$. \textbf{C)} First and second order correction to the BP value for $f(\beta)$.}
+\label{Fig:LCdiagrams}
+\end{figure}
+
+\subsection*{Comparison with CTMRG results}
+In Fig.~\ref{Fig:CTMRGComparisons} we compare our $T=0.005J$ results obtained with $\chi=96$ with the CTMRG ones in Ref.~\cite{ghosh2025simplexcrystalgroundstate} obtained with $D=12$. In the left panel, we show the percentage relative error $\displaystyle \frac{e_{\mathrm{CTMRG}}-e_{T=0.005}}{e_{\mathrm{CTMRG}}}$ for the energy density $e$. Notice that our energy is higher (within $0.04 \%$) with respect to the CTMRG one across the $m_z =0$ plateau, while being lower in the proximity of the $m_z=1/2$ plateau and for most values of $h$.
+In the right panel, we also show the absolute error $m_{\mathrm{CTMRG}}-m_{T=0.005}$ for the magnetization density $m_z$. 
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{Figures/ctmrg_comparisons_v2.pdf}
+\caption{\textbf{A)} Percentage relative error in the energy density at $T=0.005J$ measured through BP ($\chi=96$) with respect to the CTMRG ground state results. \textbf{B)} BP and loop corrected energy density $e$ as a function of temperature for $h/J=0, 2.25$ along with the $T=0$ CTMRG estimate. \textbf{C)} absolute error in the magnetization density at $T=0.005J$ measured through BP ($\chi=96$) with respect to the CTMRG ground state results from Ref. \cite{ghosh2025simplexcrystalgroundstate}. A negative value implies the finite temperature energy we obtained via BP is lower than the CTMRG obtained results in Ref. \cite{ghosh2025simplexcrystalgroundstate} and vice versa.}
+\label{Fig:CTMRGComparisons}
+\end{figure}
+
+\subsection*{Gap estimate for the $m_z = 1/3$ plateau}
+The estimate of the gap for the $m_z = 1/3$ plateau is  challenging due to the fact that it forms at temperatures around one order of magnitude lower than the $0$ and $1/2$ plateaus. In Fig.~\ref{Fig:OneThirdGap}, we show the BP results for the specific heat and the entropy as a function of temperature for $h = 1.83J$, which sits within the plateau. Specifically, the inset on the left panel displays the estimate of the gap, which is approximately two and seven times smaller compared with the $1/2$ and $0$ gaps, respectively. 
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.9\textwidth]{Figures/onethird_gap.pdf}
+\caption{Left: specific heat as a function of temperature for $h/J=1.83$ and $\chi =64,96$. Inset: gap estimate. Right: entropy as a function of temperature for $h/J=1.83$ and $\chi=64,96$. Inset: residual entropy.}
+\label{Fig:OneThirdGap}
+\end{figure}
+
+\subsection*{Correlation length and entanglement}
+The accuracy of the BP approximation on the honeycomb geometry relies on the suppression of correlations around the hexagonal loops of the coarse-grained structure.
+The simplex crystal states that make up the low energy eigenstates of the model exhibit very weak loop correlations 
+due to the fact each hexagon can only contain, at most, three strongly paired spin simplices and the remaining pairs must be weakly correlated.
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.8\textwidth]{Figures/Fig4_corr_v2.pdf}
+\caption{Primary axis: correlation length of the thermal state (see Eq. (\ref{eq:AppendixCorrLength}) at $T=5\times 10^{-3}J$ computed from the BP environments. Secondary axis: BP-computed area law coefficient for the operator entanglement entropy for the density matrix $\rho(T)$ at $T=5\times 10^{-3}J$ obtained from BP environments---see Eqs. \ref{Eq:AppendixBPEEV1} and \ref{Eq:AppendixBPEEV2}.}
+
+\label{Fig:corr_vne}
+\end{figure}
+To make this claim explicit, in Fig. \ref{Fig:corr_vne} we show our calculation of the correlation length
+\begin{equation}
+    \xi = \frac{1}{\log(\vert \lambda_{1} \vert/\vert\lambda_{2}\vert)}
+    \label{eq:AppendixCorrLength}
+\end{equation}
+from the ordered eigenvalues $\lambda$ of the  $\chi^{2} \times \chi^{2}$ BP transfer matrix for the norm of the thermal iTNS $\rho^{\frac{1}{2}}(\beta)$ across the full range of $h$ at our lowest reached temperature $5 \times 10^{-3}J$. We observe that $\xi$ exhibits signatures of the magnetization plateaus, peaking at their edges and staying constant within. However, it remains notably small throughout, being always on the order of $a$, where $a$ is the inter-simplex spacing (i.e. the length of one bond of the hexagonal lattice). Consequently, the local quantum many-body physics of the model can be mostly understood as a Husimi cactus of triangles of frustrated spins, justifying the BP approach. At low temperatures, however, global properties such as the residual entropy are seen to change with a loop correction---reflecting the fact that the hexagonal lattice imposes loop-specific constraints on the states within the manifold.
+
+We also plot the von-Neumann operator entanglement entropy $\mathrm{S}^{\mathrm{BP}}_{\mathrm{vN}}$ of the density matrix as measured through the BP-approximated environments, and displayed on the secondary $y-$axis in Fig.~\ref{Fig:corr_vne}.
+More specifically, for a given edge $e$ of the hexagonal lattice we can compute 
+\begin{equation}
+    \mathrm{S}^{\mathrm{BP}}_{e} 
+    = - \sum_{i = 1}^{\chi^{2}}\lambda_i \log \lambda_i
+    \label{Eq:AppendixBPEEV1}
+\end{equation}
+where $\lbrace \lambda_i \rbrace$ are the eigenvalues of the $\chi^{2} \times \chi^{2}$ matrix $m^{\frac{1}{2}}_{{\rm reverse} (e)} \cdot m_{e} \cdot m^{\frac{1}{2}}_{{\rm reverse} (e)}$ with the dot denoting matrix multiplication (the BP messages have two indices and thus can be interpreted as matrices). For a contiguous region $A$ of the system $S$ enclosed by a border $\partial A$ which is defined by a set of edges then a BP prediction for the vN entanglement entropy of that region is
+\begin{equation}
+    S^{BP}_{\rm A} =  \sum_{e \in \partial A}S^{BP}_{e} \approx S^{\rm vN}_{A},
+        \label{Eq:AppendixBPEEV2}
+\end{equation}
+where $S^{\rm vN}_{A} =- \sum_{\lambda}\lambda \log(\lambda)$ is the true operator entanglement entropy with $\lambda$ the eigenvalues of the reduced density matrix ${\rm Tr}_{S \setminus A}\left(\rho(\beta)\right)$.
+For our infinite setup, and given the translational invariance of the density matrix we find $S^{\rm BP}_{e} = S^{\rm BP}$, i.e.\ it is identical $\forall e$ and so BP predicts $S^{BP}_{A} = S^{\rm BP} \vert \partial A \vert$ and thus gives (given the small correlation length with respect to the size of a hexagon) an accurate approximation coefficient on the area law of operator entanglement entropy. The area law coefficient is shown diagrammatically in the Figure~\ref{Fig:corr_vne}, given a region $A$ (in blue) whose border we denote by $\partial A$. 
+As we are working with a mixed state this quantity is operator-based and, interestingly, we see an area law scaling coefficient of almost precisely $\ln(4)$ within the $0$ and $1/2$ plateaus. 
+\bibliography{bibliography}
+
+\end{document}
