@@ -39,3 +39,9 @@ def zoombox(ax, x0, x1, y0, y1):
     ax.fill_between([x0, x1], y0, y1, color='whitesmoke', zorder=0); ax.plot([x0, x1, x1, x0, x0], [y0, y0, y1, y1, y0], color='lightgray', lw=1.5, zorder=0)
 def save(fig, name):
     fig.savefig(OUT + name + '.pdf'); fig.savefig(SCR + name + '.png', dpi=60)
+def broken(al, ar, size=14):
+    """Join two side-by-side axes into one broken x axis: hide the inner spines and draw // marks at the break."""
+    al.spines['right'].set_visible(False); ar.spines['left'].set_visible(False)
+    al.tick_params(axis='y', which='both', right=False); ar.tick_params(axis='y', which='both', left=False, labelleft=False)
+    kw = dict(marker=[(-1, -1.5), (1, 1.5)], markersize=size, linestyle='none', color='k', mec='k', mew=1.8, clip_on=False)
+    al.plot([1, 1], [0, 1], transform=al.transAxes, **kw); ar.plot([0, 0], [0, 1], transform=ar.transAxes, **kw)

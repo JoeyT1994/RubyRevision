@@ -38,7 +38,7 @@ up = (H12 >= 2.35); dn = (H12 <= 2.4)                       # where each branch 
 C0, C12 = plt.get_cmap('rocket')(0.25), plt.get_cmap('rocket')(0.62)
 fig = plt.figure(figsize=(26, 6.0))
 G = fig.add_gridspec(1, 3, width_ratios=[0.9, 1.1, 1.3], wspace=0.24)
-gA = G[0].subgridspec(1, 2, wspace=0.08); gB = G[1].subgridspec(1, 2, width_ratios=[1.6, 1], wspace=0.06)
+gA = G[0].subgridspec(1, 2, wspace=0.05); gB = G[1].subgridspec(1, 2, width_ratios=[1.6, 1], wspace=0.05)
 # ---------- A. gaps ----------
 g0 = gaps0((hs >= 0.1) & (hs <= 0.425))
 a1 = fig.add_subplot(gA[0]); a2 = fig.add_subplot(gA[1], sharey=a1)
@@ -86,6 +86,7 @@ c0.text(0.97, 0.05, r'$m_z = 0$', transform=c0.transAxes, ha='right', va='bottom
 c1.set(xlim=(2.16, 2.33)); c1.set_xticks([2.2, 2.3]); plt.setp(c1.get_yticklabels(), visible=False)
 c1.text(0.06, 0.05, r'$m_z = \frac{1}{2}$', transform=c1.transAxes, va='bottom', fontsize=fs - 3)
 c0.text(0.81, 1.03, 'Carrier Spin', transform=c0.transAxes, ha='center', va='bottom', fontsize=fs + 2); label(c0, 'B', x=-0.25)
+broken(a1, a2); broken(c0, c1)
 # ---------- C. entropy ----------
 ax = fig.add_subplot(G[2])
 for (h1, h2), lab in [((0, 0.425), r'$m_z = 0$'), ((1.8, 1.875), r'$\frac{1}{3}$'), ((2.2, 2.525), r'$\frac{1}{2}$')]:
