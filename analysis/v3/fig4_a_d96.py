@@ -49,7 +49,10 @@ a2.plot(H12[up], G12[up, 0], 's', ms=10, color='white', mec=C12, mew=2, label=r'
 a1.set(xlim=(0, 0.46), ylim=(0, 0.25), ylabel=r'$\Delta/J$'); a1.set_xticks([0, 0.2, 0.4])
 a2.set(xlim=(2.17, 2.53)); a2.set_xticks([2.2, 2.35, 2.5]); a2.set_xticklabels([r'$2.2$', '', r'$2.5$']); plt.setp(a2.get_yticklabels(), visible=False)
 a1.legend(loc='lower left', fontsize=fs - 5, handlelength=1.3, borderpad=0.3, labelspacing=0.2)
-a2.legend(loc='upper center', fontsize=fs - 6, handlelength=1.0, borderpad=0.3, labelspacing=0.2, handletextpad=0.3)
+eD = np.mean(G12[dn, 1] - H12[dn] / 2); eU = np.mean(G12[up, 0] + H12[up] / 2)      # intercepts at fixed slopes +-1/2
+xx = np.linspace(2.17, 2.53, 10)
+a2.plot(xx, eD + xx / 2, 'k--', lw=1.8, zorder=0); a2.plot(xx, eU - xx / 2, 'k--', lw=1.8, zorder=0)
+a2.legend(loc='upper left', fontsize=fs - 6, handlelength=1.3, borderpad=0.3, labelspacing=0.2, handletextpad=0.3, ncol=1)
 a1.set_title(r'$m_z = 0$', fontsize=fs - 2)
 a2.set_title(r'$m_z = \frac{1}{2}$', fontsize=fs - 2)
 a1.set_xlabel(r'$h/J$', x=1.04)
