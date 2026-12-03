@@ -42,7 +42,7 @@ gA = G[0].subgridspec(1, 2, wspace=0.12); gB = G[1].subgridspec(1, 2, width_rati
 # ---------- A. gaps ----------
 g0 = gaps0((hs >= 0.1) & (hs <= 0.425))
 a1 = fig.add_subplot(gA[0]); a2 = fig.add_subplot(gA[1], sharey=a1)
-x = np.linspace(0, 0.46, 10); a1.plot(x, 0.29 - x / 2, 'k--', lw=1.8, label=r'$E_m - \frac{h}{2}$'); a1.plot(x, 0.43 - x, color=GREY, ls=':', lw=2.2, label=r'$\Delta_t - h$')
+x = np.linspace(0, 0.46, 10); a1.plot(x, 0.29 - x / 2, 'k--', lw=1.8, label=r'slope $-\frac{1}{2}$'); a1.plot(x, 0.43 - x, color=GREY, ls=':', lw=2.2, label=r'slope $-1$')
 a1.errorbar(g0[:, 0], g0[:, 1], yerr=g0[:, 2], fmt='o', ms=10, color=C0, mec='k', mew=1, elinewidth=1.5, capsize=0)
 a2.plot(H12[dn], G12[dn, 1], 's', ms=10, color=C12, mec='k', mew=1, label=r'$\downarrow$ holes')
 a2.plot(H12[up], G12[up, 0], 's', ms=10, color='white', mec=C12, mew=2, label=r'$\uparrow$ particles')
