@@ -42,7 +42,7 @@ gA = G[0].subgridspec(1, 2, wspace=0.12); gB = G[1].subgridspec(1, 2, width_rati
 # ---------- A. gaps ----------
 g0 = gaps0((hs >= 0.1) & (hs <= 0.425))
 a1 = fig.add_subplot(gA[0]); a2 = fig.add_subplot(gA[1], sharey=a1)
-x = np.linspace(0, 0.46, 10); a1.plot(x, 0.29 - x / 2, 'k--', lw=1.8, label=r'slope $-\frac{1}{2}$'); a1.plot(x, 0.43 - x, color=GREY, ls=':', lw=2.2, label=r'slope $-1$')
+x = np.linspace(0, 0.46, 10); a1.plot(x, 0.29 - x / 2, 'k--', lw=1.8, label=r'slope $= \pm\frac{1}{2}$'); a1.plot(x, 0.43 - x, color=GREY, ls=':', lw=2.2, label=r'slope $= -1$')
 a1.errorbar(g0[:, 0], g0[:, 1], yerr=g0[:, 2], fmt='o', ms=10, color=C0, mec='k', mew=1, elinewidth=1.5, capsize=0)
 a2.plot(H12[dn], G12[dn, 1], 's', ms=10, color=C12, mec='k', mew=1, label=r'$\downarrow$ holes')
 a2.plot(H12[up], G12[up, 0], 's', ms=10, color='white', mec=C12, mew=2, label=r'$\uparrow$ particles')
@@ -121,9 +121,9 @@ c0.text(0.83, 1.13, 'Carrier Spin', transform=c0.transAxes, ha='center', va='bot
 # ---------- C. entropy at T = 0.005J ----------
 ax = fig.add_subplot(G[2])
 for (h1, h2), lab in [((0, 0.425), r'$m_z = 0$'), ((1.8, 1.875), r'$\frac{1}{3}$'), ((2.2, 2.525), r'$\frac{1}{2}$')]:
-    ax.axvspan(h1, h2, color='whitesmoke', lw=0); ax.text((h1 + h2) / 2, 0.168, lab, ha='center', va='top', fontsize=fs - 4)
+    ax.axvspan(h1, h2, color='whitesmoke', lw=0, zorder=0); ax.text((h1 + h2) / 2, 0.168, lab, ha='center', va='top', fontsize=fs - 4)
 for y, lab, dy, xl in [(S0_BETHE, r'$\lambda_{\rm B}/3$', -0.002, 1.4), (S0_LC1, r'$\lambda_{\rm B}/3 + W_6$', 0.002, 1.4), (np.log(2) / 6, r'$\frac{1}{6}\ln 2$', 0.002, 3.0)]:
-    ax.axhline(y, color=GREY, ls='--', lw=1.5, zorder=0); ax.text(xl, y + dy, lab, fontsize=fs - 6, ha='center', va='bottom' if dy > 0 else 'top', color='dimgray')
+    ax.axhline(y, color=GREY, ls='--', lw=1.5, zorder=1); ax.text(xl, y + dy, lab, fontsize=fs - 6, ha='center', va='bottom' if dy > 0 else 'top', color='dimgray')
 ent = []
 for hh in ['0.0'] + [fmt(x) for x in np.arange(0.1, 4.001, 0.1)] + ['1.83', '2.025', '2.25']:
     if hh in ('0.0', '2.025', '2.25'):

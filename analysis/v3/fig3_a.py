@@ -49,10 +49,13 @@ domes(ax, color=LC, lw=2.5); ax.plot(hs, T1, color=LC, lw=2.5, ls='--')
 ax.text(2, 1.8, r'Paramagnet', fontsize=fs - 3, ha='center', va='center', color='k')
 ax.text(3.95, T1[-1] * 0.7, r'$T_1$', fontsize=fs - 2, ha='right', va='top', color=LC)
 lk = dict(arrowprops=dict(arrowstyle='-', color=LC, lw=1.4), fontsize=fs - 3, ha='left', va='center', color=LC)
-ax.annotate(r'$m_z = 0$', xy=(0.2, 0.03), xytext=(0.55, 0.12), **lk)
-ax.annotate(r'$m_z = \frac{1}{2}$', xy=(2.45, 0.03), xytext=(2.85, 0.12), **lk)
+lk = dict(arrowprops=dict(arrowstyle='-', color=LC, lw=1.4), fontsize=fs - 3, ha='center', va='center', color=LC)
+ax.text(1.35, 0.17, 'Simplex Liquids', fontsize=fs - 2, ha='center', va='center', color=LC)
+for xy in ((0.25, 0.035), (1.84, 0.0062), (2.4, 0.035)):
+    ax.annotate('', xy=xy, xytext=(1.35, 0.135), **lk)
+sk = dict(fontsize=fs - 5, ha='center', va='bottom', color=LC)
+ax.text(0.3, 0.0055, r'$m_z = 0$', **sk); ax.text(2.36, 0.0055, r'$m_z = \frac{1}{2}$', **sk); ax.text(1.65, 0.0052, r'$\frac{1}{3}$', **sk)
 frame(ax); ax.set_ylabel(r'Temperature $T/J$')
-ax.annotate(r'$m_z = \frac{1}{3}$', xy=(1.84, 0.0058), xytext=(1.15, 0.016), **lk)
 
 # ---------- B. magnetization ----------
 ax = fig.add_subplot(g[1, 1]); cax = fig.add_subplot(g[0, 1]); cax.axis('off'); cax.set_title('Magnetization', pad=44); label(cax, 'B', x=-0.16, y=2.2)
