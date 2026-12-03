@@ -1,0 +1,220 @@
+\documentclass[11pt, a4paper]{letter}
+\usepackage{amsmath,amssymb}
+\input{structure.tex}
+\usepackage[usenames,dvipsnames]{xcolor}
+\usepackage{graphicx}
+\usepackage{bm,braket}
+\usepackage{booktabs}
+\usepackage[colorlinks,linkcolor=blue,urlcolor=blue]{hyperref}
+\usepackage{caption}
+
+\newenvironment{reply}{\par\medskip\noindent\color{NavyBlue}}{\par\medskip}
+\newcommand{\refq}[1]{\par\noindent\textit{#1}\par}
+
+\Title{}
+\authordetails{
+	Center for Computational Quantum Physics\\
+	Flatiron Institute, 162 5th Avenue\\
+	New York, NY 10010, USA
+}
+\logo{flatiron.png}
+\headerlineone{}
+\headerlinetwo{}
+
+\begin{document}
+\begin{letter}{}
+\opening{}
+
+\noindent Dear Editor,
+
+\medskip
+We thank you and both referees for reviewing our manuscript LU20886, ``Finite-temperature formation of magnetic plateaus and simplex liquid states on the frustrated ruby lattice''. We respectfully ask that the revised manuscript be reconsidered for \emph{Physical Review Letters}. We have substantially revised and strengthened it, and we believe the new results answer every scientific objection that was raised.
+
+Referee~B found the work interesting for both frustrated magnetism and tensor-network methods, and asked for a deeper discussion of accuracy, of the larger unit cell and of the excitation gaps. We have done all of this. Referee~A's central objection (comment~3) was that the residual entropy we observe at $T\gtrsim10^{-2}J$ does not exclude selection of the simplex crystal of Ghosh and Mila [PRB \textbf{114}, 074435 (2026)] at lower temperatures. We agree, and we now go further: we \emph{compute} the temperature below which such selection can occur. Our main claims concern the finite-temperature state, which is what our method computes and what experiments probe, and we now state this explicitly throughout. The revised manuscript contains the following new results.
+
+\begin{enumerate}
+\item \textbf{A quantitative identification of the liquid.} BP and its first loop correction separately reproduce two \emph{exact} combinatorial numbers. The BP residual entropy converges to the Bethe-lattice dimer entropy $\tfrac16\ln\tfrac43$ per spin, which is exactly what a tree-like contraction must give for a dimer manifold. The loop correction converges to the honeycomb dimer entropy, $s_0=0.0540$ at $D=144$ versus the exact $0.05384$ ($0.3\%$).
+\item \textbf{A bound on crystal selection.} Comparing our measured free energy with the energy of the Ghosh--Mila crystal shows that the crystal can only become stable below $T^{*}=3.8\times10^{-3}J$ (loop-corrected; $4.5\times10^{-3}J$ with BP). The simplex liquid is therefore the equilibrium state over $T^{*}\lesssim T\lesssim T_f\approx0.07J$. This makes our results and the $T=0$ results of Ghosh and Mila complementary rather than conflicting.
+\item \textbf{A hierarchy of three energy scales.} The triplet gap is $\Delta_t\approx0.43J$, a smaller singlet gap is $\Delta_s\approx0.2J$, and the intra-manifold scale is bounded by $T^{*}$. We separate the first two with a model-independent thermodynamic argument.
+\item \textbf{A distinct half-magnetization liquid.} Its residual entropy is $\simeq\tfrac16\ln2$ per spin and is flat across the plateau. In this field range our finite-temperature energies lie \emph{below} the $T=0$ energies of Ghosh and Mila, by up to $0.35\%$, which is two orders of magnitude above our numerical uncertainty. Since $e(T)\ge E_0$, the states reported there are not ground states, which explains why our $\tfrac12$ plateau is ten times wider.
+\item \textbf{A quantitative crossover diagram.} Features of the specific heat, susceptibility, magnetization and entropy are overlaid and cross-checked, with line cuts and bond-dimension error bars.
+\end{enumerate}
+
+To our knowledge, this is the first controlled, thermodynamic-limit calculation that follows a two-dimensional frustrated quantum magnet down to $T=5\times10^{-3}J$ and identifies a quantum liquid of an extensive manifold by exact counting. The physics, in which an extensive manifold governs a wide temperature window above the eventual ground state, is the quantum analogue of the celebrated spin-ice phenomenology. It is relevant to every experiment on frustrated magnets and on programmable quantum simulators. The method, BP plus loop corrections, applies equally to the pyrochlore lattice and other three-dimensional problems that are out of reach of other approaches. We therefore believe the work meets the PRL criteria of importance and broad interest.
+
+All changes are shown in red in the revised manuscript and Supplemental Material. If the editor finds it useful, we would welcome an additional referee.
+
+\medskip
+\noindent Sincerely,
+
+\medskip
+\noindent Joseph Tindall, on behalf of all authors\\
+\noindent (Antonio Francesco Mello, E.\ Miles Stoudenmire, Joseph Tindall)
+
+\end{letter}
+
+\newpage
+\begin{center}
+\textbf{\large Response to Referee A}
+\end{center}
+
+\refq{The reported work describes a numerical study of the finite-temperature properties of the spin-1/2 Heisenberg antiferromagnet on the ruby lattice with equal nearest- and next-nearest-neighbor interactions in zero and finite magnetic fields. [\dots] The adopted tensor-network-plus-BP approach is an interesting and potentially useful tool for studying quantum magnets. However, the studied spin model has been around for a while [7-11]. Furthermore, some of the reported results -- the quantum disordered ground state at H=0 and the magnetization plateaus -- are not new, see [7,8,11]. The work's other main claim, the quantum ground state with exponentially large (macroscopic?) degeneracy, is not convincingly established. Finally, the finite-temperature phase diagram has not really been constructed.}
+
+\begin{reply}
+We thank the Referee for a careful and critical reading. The comments have led us to sharpen the manuscript considerably. We first address the general assessment and then each point.
+
+\emph{Novelty.} All previous studies of this model, including Refs.~[7,8,11] of the original manuscript, are ground-state ($T=0$) studies. Ref.~[7] (Ghosh and Mila, now cited as PRB \textbf{114}, 074435) explicitly names the thermal behavior of the simplex crystal as an open problem. Every main result of our work is a finite-temperature result that does not, and cannot, appear in those references: the residual entropy and its identification with the honeycomb dimer entropy; the liquid formation temperatures $T_f$; the singlet and triplet gaps from thermodynamics; the crystal-selection bound $T^{*}$; the distinct half-magnetization liquid; and the crossover diagram. In addition, our results \emph{correct} the $T=0$ picture of Ref.~[7] in the range $2.0\lesssim h/J\lesssim2.6$ (see point~1).
+
+\emph{``Ground state with exponentially large degeneracy''.} We agree with the Referee that finite-temperature data cannot establish a $T=0$ degeneracy, and we have removed every statement that could be read as such a claim. Our claim, which is what our method computes, is a finite-temperature statement. Between $T^{*}$ and $T_f$ the equilibrium state is an equal-weight mixture of the extensive manifold of paired-simplex states, with residual entropy equal to the honeycomb dimer entropy. We now establish this quantitatively (points~2 and~3).
+
+\emph{Phase diagram.} We agree that the original heat maps did not by themselves constitute a quantitative diagram. The new Fig.~3 provides one, with independent observables overlaid, line cuts and error bars (point~1). Since all features we resolve are crossovers (with one sharp anomaly that we discuss separately), we now call it a crossover diagram.
+\end{reply}
+
+\refq{1) The magnetization curves presented in Fig. 3A closely match the M(H) curve from Ref. [7], Fig. 4(b). For T=0, both works use the same bond dimension. [\dots] A possible added value of the finite-T numerical study would be the H-T phase diagram. However, Fig. 3 presents only ``heatmaps'' [\dots] Without line cuts, error bars, and consistency checks, the claim of mapping out the finite-temperature phase diagram (pages 1 and 6) is not convincing at all.}
+
+\begin{reply}
+\emph{On the magnetization curves.} The red dotted $T=0$ curve in our Fig.~3a is our own independent pure-state calculation. Its broad agreement with Ref.~[7] is a consistency check, not our result. A closer comparison, however, reveals a substantive \emph{disagreement} that we now state explicitly in the main text (with details in SM Fig.~S3). In the range $2.0\lesssim h/J\lesssim2.6$, the energy of our thermal state at $T=0.005J$ lies \emph{below} the $T=0$ iPEPS energies of Ref.~[7], by up to $0.35\%$ (for example by $6.8\times10^{-4}J$ at $h=2.25J$). Our energies are converged in bond dimension and in the loop expansion to $\sim10^{-5}J$ or better (SM Table~S1), two orders of magnitude below the difference. Since the thermal energy satisfies $e(T)\ge E_0$ at every temperature, the states reported in Ref.~[7] in this field range cannot be ground states. This also explains why our $m_z=\tfrac12$ plateau ($2.13\le h/J\le2.63$ in our own $T=0$ calculation) is ten times wider than that of Ref.~[7] ($2.22\le h/J\le2.26$). At zero field, by contrast, the energy of Ref.~[7] is lower than ours, and we treat that case through the free-energy bound of point~3.
+
+\emph{On the phase diagram.} We fully accept this criticism and have turned Fig.~3 into a quantitative crossover diagram (reproduced below). It now contains:
+\begin{itemize}
+\item the same set of features, extracted independently from different observables, overlaid on the susceptibility, heat capacity and entropy maps: the $\chi_m=0.02$ contour bounding the incompressible plateaus and the local maxima of $C(T)$ at fixed $h$;
+\item error bars from the spread over bond dimensions $D=96$ to $144$ at the fields where we have these data. The liquid formation temperatures are $T_f=0.0655(3)J$ at $h=0$ and $0.0404(5)J$ at $h=2.25J$;
+\item line cuts at $T=0.005J$ of $\chi_m(h)$, $C(h)$ and $s(h)$ (new SM Fig.~S5). These show directly that peaks in $\chi_m$, peaks in $C$ and maxima of $s$ occur at the same fields, which coincide with the plateau edges defined by $m_z$. Inside the plateaus the entropy is flat at its residual value;
+\item a further consistency check across observables. The magnetic gap extracted from the thermal activation of $\chi_m$ in the $\tfrac12$ plateau vanishes at both plateau edges defined by $m_z$ (SM Fig.~S4B). At $h=0$ the liquid-formation peak of $C$ moves down in temperature and meets the plateau-edge line where the triplet gap closes.
+\end{itemize}
+The phrase ``phase diagram'' has been replaced by ``crossover diagram'' throughout.
+
+\begin{center}
+\includegraphics[width=\textwidth]{Figures/Fig3_heatmaps_v2.pdf}
+\end{center}
+\end{reply}
+
+\refq{2) The argument that the system avoids a phase transition because C(T,H) remains finite and continuous [\dots] is not persuasive. In two dimensions, finite-temperature Kosterlitz–Thouless transitions [\dots] can produce a smooth specific heat with no divergence [\dots]. Consequently, any claim that no finite-temperature transition occurs must be supported by a detailed analysis of the correlation length (or equivalent stiffness/order-parameter scaling), not by the smoothness of the heat capacity alone.}
+
+\begin{reply}
+The Referee is right that a smooth $C(T)$ alone is not diagnostic. We have removed this argument from the abstract and the text, and we have restricted and strengthened the claim as follows.
+\begin{enumerate}
+\item \emph{Entropy, not heat capacity.} Any transition into an ordered or quasi-long-range-ordered state, including a Kosterlitz–Thouless transition, releases a finite fraction of the entropy near its critical temperature. For the KT case this happens in the non-singular specific-heat bump just above $T_{\rm KT}$. Between $T=0.02J$ and $T=0.005J$ the entropy is pinned to the dimer value to within $1.5\%$ and the energy changes by less than $10^{-5}J$. No such release is visible, so no transition, KT or otherwise, takes place in our window.
+\item \emph{A bound on any ordering of the manifold.} The free-energy comparison of point~3 confines any crystallization of the manifold to $T\lesssim T^{*}\approx4\times10^{-3}J$, below our window.
+\item \emph{Incompressibility.} Inside the plateaus the uniform susceptibility vanishes exponentially, so there is no spin stiffness and no KT transition associated with the $U(1)$ spin rotation symmetry can occur there.
+\item \emph{Correlation length.} As the Referee requests, we now show the BP correlation length versus temperature (new SM Fig.~S6B). It saturates at $\approx1.5$ ($h=0$) and $\approx0.7$ ($h=2.25J$) inter-simplex spacings, changing by less than $5\%$ between $T=0.02J$ and $0.005J$, and is independent of $D$ up to $196$. There is no sign of the rapid growth that precedes a KT transition. We are explicit in the SM about what $\xi_{\rm BP}$ can and cannot capture (next item).
+\end{enumerate}
+The Referee's remark also prompted a deeper observation, which we now include. An equal-weight mixture of honeycomb dimer coverings is precisely the classical Coulomb phase, which has algebraic dimer correlations at long distances. In this sense the simplex liquid is itself a critical, KT-like phase of the effective dimer model, and any ordering out of it is governed by the intra-manifold scale, which we bound by $T^{*}$. Our tree-like BP environments do not capture the power-law tails, and we now state explicitly in the text and in the caption of Fig.~1D that the pair-occupation correlator shown there is computed with BP environments and reflects only the short-distance correlations. These tails do not affect the converged thermodynamic quantities.
+
+Finally, we agree that KT transitions are generically expected \emph{between} plateaus, where Ref.~[7] finds supersolid states. The rapid growth of $C$ near $h\approx J$ and $3J$ at our lowest temperatures likely heralds them, and we now state explicitly that we make no claim there. We also distinguish the sharp anomaly at $h=2.025J$. Its height decreases with $D$ and its position converges, and because it separates two liquids not distinguished by any symmetry, it is either a sharp crossover or a weakly first-order line ending at a critical point.
+\end{reply}
+
+\refq{3) My main concern is related to the conflict with Ref. [7] regarding the zero-field ground state. [\dots] The presence of the residual entropy, which coincides with the number of dimer coverings of the hexagonal lattice, only points that the effective interactions operating within the nearly degenerate manifold of the singlet states for the effective quantum-dimer model (QDM) are weaker than the respective temperature scale of 0.01J. Selection of the true quantum ground state and the accompanied entropy reduction may take place at lower temperatures. This possibility is by no means excluded by the obtained numerical data. A similar behavior is known to appear for the spin-1/2 Heisenberg AF on a kagome lattice [\dots].}
+
+\begin{reply}
+We agree with the Referee's physical picture. It is precisely the picture of the revised manuscript, and we have now made it quantitative. There is no conflict with Ref.~[7] at zero field: the two works describe the same system in two different temperature regimes, and our new results determine where the boundary between them lies.
+
+\emph{(a) Computing the selection temperature.} Our method gives the free energy $f(T)=-T\ln Z/N$ directly, so the possibility the Referee raises can be tested quantitatively. The energy of our liquid converges with bond dimension and loop corrections to $e_{\rm liq}=-0.498688(1)J$, which is $2.0\times10^{-4}J$ above the simplex crystal of Ref.~[7], $e_c=-0.498887J$. This is the energy cost per spin of remaining disordered. The entropy gain is $Ts_0$. The liquid has the lower free energy for
+\[
+T>T^{*}=3.8\times10^{-3}J\quad(\text{loop-corrected, }D=128,144;\ 4.5\times10^{-3}J\text{ with BP}),
+\]
+as shown in the new Fig.~2B (below). Below $T^{*}$ the crystal can win, as the Referee anticipates, consistent with it being the ground state. The scale is consistent with the sixth-order lifting of the degeneracy found in Ref.~[7]. When we cool our symmetric ansatz below $T^{*}$ (to $T=0.002J$), its free energy indeed rises above $e_c$: it follows a supercooled branch, as expected for an ansatz that cannot spontaneously nucleate the crystal. The crystal's own thermal entropy cannot reverse the conclusion at $T=0.005J$, because that would require it to carry a quarter of the full dimer entropy (SM).
+
+The simplex liquid is therefore the equilibrium state over $T^{*}\lesssim T\lesssim T_f$, a window of more than a decade in temperature in which all excitations above the manifold are frozen out ($C\sim e^{-\Delta_s/T}$). It is the finite-temperature counterpart of the $T=0$ crystal, as the Coulomb phase and Pauling entropy of spin ice are the robust finite-temperature counterparts of its dipolar-ordered ground state.
+
+\begin{center}
+\includegraphics[width=0.75\textwidth]{Figures/Fig2_new.pdf}
+\end{center}
+
+\emph{(b) Why the residual entropy is more than ``an upper bound on the QDM couplings''.} We agree that the plateau bounds the QDM couplings. But the \emph{value} of the plateau identifies the manifold, and our data pass a stringent test here. BP treats the lattice as a tree, and on a tree of coordination three the dimer entropy is the Bethe value $\tfrac12\ln\tfrac43=0.14384$ per vertex, a rigorous lower bound for the honeycomb value $0.16153$. Our BP entropy converges to the Bethe value, and our first loop correction, which restores the hexagon constraints, converges to the exact honeycomb value: $s_0=0.0540$ at $D=144$ versus $\lambda/3=0.05384$ (new inset of Fig.~1C and SM Table~S1). Reproducing both numbers is a strong fingerprint of a dimer manifold.
+
+\emph{(c) Comparison with kagome.} In the kagome antiferromagnet the low-lying singlets have no known exact counting, and the relevant energy scales ($\sim0.02$ to $0.05J$, as the Referee notes) are not well separated from one another. Here the scales are separated: $\Delta_s\approx0.2J$ against $T^{*}\approx4\times10^{-3}J$, a factor of about 50. The plateau is resolved over more than a decade and matches an exact combinatorial number to $0.3\%$. These are the conditions under which a finite-temperature liquid regime is sharply defined.
+
+\emph{(d) Text changes.} We removed the statement that the crystalline nature of the ground state in Ref.~[7] ``likely stemmed from the unit cell and initial states'', as well as the claim of symmetric states ``down to $T\sim10^{-3}J$''. The abstract, introduction and conclusion now state the finite-temperature claim and the bound $T^{*}$. We also emphasize that the situation at half magnetization is different. There our finite-temperature energy is \emph{lower} than the $T=0$ energy of Ref.~[7] (point~1), so no analogous selection argument applies, and the half-magnetization state we find is a distinct liquid with residual entropy $\simeq\tfrac16\ln2$ per spin.
+\end{reply}
+
+\refq{4) Related to 3), throughout the paper, the authors should make a clear distinction between the gap to lowest magnetic (triplet) states in the spectrum, which, in particular, determines the width of the `M=0' magnetization plateau, and the gap in the singlet subsector, which is set by the effective QDM parameters.}
+
+\begin{reply}
+We thank the Referee for this important suggestion. The revised manuscript now distinguishes three scales:
+\begin{itemize}
+\item The \emph{triplet gap} $\Delta_t\simeq0.43J$ sets the width of the $m_z=0$ plateau ($h_{c1}=0.43J$ in our $T=0$ calculation and $0.45J$ in Ref.~[7]).
+\item The \emph{singlet gap} $\Delta_s\approx0.2J$ governs the activated specific heat. It is the gap from the manifold to the lowest singlet excitations \emph{outside} it, and it is what our previous ``$\Delta=0.22J$'' measured. We now give its systematic range ($0.15$ to $0.25J$, depending on fit window and prefactor) in the SM. We separate it from $\Delta_t$ with a model-independent argument. At $h=0$, by SU(2) symmetry every $S\ge1$ excitation contributes to $\chi_m\propto\beta\langle(S^z_{\rm tot})^2\rangle$, whereas $C\propto\beta^2\langle(\delta H)^2\rangle$. At $\beta J=50$ we find $\chi_m<10^{-5}$ while $C=2.3\times10^{-3}$, which bounds the magnetic contribution to $C$ to a few percent (SM Fig.~S4A).
+\item The \emph{intra-manifold scale}, set by the effective QDM parameters, lifts the degeneracy within the singlet subsector. Our data bound it from above by our lowest temperature and, through the free energy, by $T^{*}\approx4\times10^{-3}J$.
+\end{itemize}
+The original annotation ``$\Delta\approx0.22J$'' placed on the $m_z=0$ plateau in Fig.~3A, which conflated the two gaps, has been removed. In the $\tfrac12$ plateau the ordering is reversed: the lowest excitations are magnetic ($\Delta S^z=-1$), with an activation gap that vanishes at the plateau edges (SM Fig.~S4B).
+\end{reply}
+
+\refq{5) I did not find any discussion, neither in the text nor in the caption, related to the inset in Fig.3A, the inset has no axis labels.}
+
+\begin{reply}
+We apologize for this. The old figure has been replaced. Every panel and inset of the new figures has labeled axes and is described in the caption.
+\end{reply}
+
+\refq{6) The same symbol chi is used for both the bond dimension and the magnetic susceptibility.}
+
+\begin{reply}
+Thank you. The bond dimension is now denoted $D$ throughout the text and the figures. $\chi_m$ denotes the susceptibility, and $\mathcal{D}$ denotes the set of dimer coverings.
+\end{reply}
+
+\newpage
+\begin{center}
+\textbf{\large Response to Referee B}
+\end{center}
+
+\refq{[\dots] I think that this manuscript contains interesting results in the field of frustrated magnetism and in the field of numerical methods using TNS methods where the BP based approach is a recent potentially promising approach which as up to now not much tested especially for the calculation at finite T. However it seems to me that the manuscript meets the standart of Physical Review Letters and is more appropriate to Physical Review, perhaps as a letter, provided a few improvements:}
+
+\begin{reply}
+We thank the Referee for the positive assessment of our results and of the method, and for constructive suggestions, all of which we have implemented. We hope that the new results, in particular the identification of the liquid through the Bethe and honeycomb dimer entropies, the free-energy bound $T^{*}$ on crystal selection, and the demonstration that our finite-temperature energies lie below previously reported ground-state energies at half magnetization, will persuade the Referee that the revised work meets the standard of PRL.
+\end{reply}
+
+\refq{1) a more detailled discussion of the accuracy of the results: the results seems well converged as a function of the bond dimensions, but what about the approximations made in the extended BP method, the accuracy of the density matrices and the thermodynamic properties, how robust is the conclusion of degenerate plateaus to the inclusion of further correction in the BP approach ?}
+
+\begin{reply}
+We have added a section ``Accuracy and convergence'' to the SM, with a new figure (Fig.~S2) and a convergence table (Table~S1). In summary:
+\begin{itemize}
+\item \emph{Where BP enters.} BP enters in two places. First, it conditions the truncation after each gate. This truncation becomes exact as $D\to\infty$, so the bond-dimension convergence also controls this approximation. Second, it enters the measurement, which we control with the loop expansion.
+\item \emph{Local quantities and density matrices.} At low temperature the first-order loop correction changes the energy by $\lesssim10^{-6}J$. It is largest ($\sim4\times10^{-4}J$) near $T\sim0.1J$, where correlations are richest. Energies at $T=0.01J$ differ by $7\times10^{-7}J$ ($h=0$) and $3\times10^{-6}J$ ($h=2.25J$) between $D=128$ and $144$. The high-temperature behavior matches the series expansion. An independent six-site implementation, with a different (first-order) Trotter scheme and a four times larger step, agrees to $\sim10^{-6}J$.
+\item \emph{Robustness of the degenerate plateaus to further corrections.} This is the most interesting part of the answer. The loop correction to the entropy at $h=0$ is large (17\%), and it is exactly the right size. BP on a dimer manifold must give the Bethe-lattice dimer entropy $\tfrac16\ln\tfrac43=0.04795$ per spin, and our BP entropy converges to it from below. The hexagon correction restores the honeycomb constraints and yields $0.0540$ at $D=144$, against the exact $0.05384$. Higher corrections (ten-site loops, pairs of hexagons) can only refine the residual entropy within this narrow interval. They cannot remove it, because removing the degeneracy would require energy splittings of order $T\gtrsim5\times10^{-3}J$, while the loop corrections shift energies by $\lesssim10^{-6}J$, more than three orders of magnitude less. At $h=2.25J$ the loop correction to the entropy is ten times smaller still, indicating a locally constrained degeneracy.
+\end{itemize}
+\end{reply}
+
+\refq{2) in page 3, second column, it is said that ``the results are completely unchanged using a larger, six-site (18 spins) unit cell, where the system would be capable of forming one of the three crystalline states observed in Ref. 7''. This deserve to be more discussed. The ability of the two-site unit cell to detect a crystalline state and the results with the six-site unit cell.}
+
+\begin{reply}
+We have added an SM section on the six-site unit cell (Fig.~S6A). The two-site unit cell has independent tensors on the two sublattices and independent messages on the three bond directions. It can therefore represent the staggered dimer crystals, in which all pairs point along one bond direction, but not the threefold columnar (``star'') crystal of Ref.~[7], which requires a six-site cell. Our six-site cell is the six-triangle cell of Ref.~[7] and can represent all of these crystals. With it, the energies agree with the two-site results to $\sim10^{-6}J$ down to $T=0.005J$, at $h=0$ and at $h=2.25J$.
+
+We are also candid about what this test can show. Both calculations start from the symmetric infinite-temperature state, and imaginary-time evolution preserves the lattice symmetries up to truncation and round-off. A symmetric iTNS can therefore persist as a metastable branch, as a symmetric BP fixed point does for an Ising model below $T_c$. The six-site result shows that the two-site cell introduces no bias within the symmetric sector, but it cannot alone exclude ordering. This is why the revised manuscript rests its conclusion on a \emph{free-energy} comparison with the explicit crystal of Ref.~[7] (Fig.~2b). That comparison shows that the crystal can only be stable below $T^{*}\approx4\times10^{-3}J$.
+\end{reply}
+
+\refq{3) in Fig 2 of the SM, the BP results are compared with those obtained via the CTMRG ones. What are the conclusions that could be made ?}
+
+\begin{reply}
+This comparison now leads to two of the central conclusions of the paper, which we state in the main text and spell out next to the comparison in the SM (Fig.~S3).
+\begin{enumerate}
+\item At $h=0$, the $T=0$ energy of Ref.~[7] lies $2.0\times10^{-4}J$ ($0.04\%$) below our liquid. This small energy cost of disorder, balanced against the dimer entropy, yields the selection temperature $T^{*}\approx4\times10^{-3}J$ discussed above.
+\item For $2.0\lesssim h/J\lesssim2.6$, our energies at $T=0.005J$ lie \emph{below} the $T=0$ energies of Ref.~[7], by up to $0.35\%$. This is two orders of magnitude above our convergence errors. Since $e(T)\ge E_0$, the states reported there are not ground states. This explains the different plateau widths: our $\tfrac12$ plateau is ten times wider than in Ref.~[7], and the magnetization differences are concentrated near the plateau edges, where the energy differences are largest.
+\end{enumerate}
+\end{reply}
+
+\refq{4) the values of the gaps deduced from the heat capacity may deserve to be discussed, could one say something about the nature of the excitations involved ?}
+
+\begin{reply}
+Yes, and this led to new physics in the revision (main text, zero-field results; SM section ``Energy scales and the crystal selection temperature'' and Fig.~S4).
+\begin{itemize}
+\item At $h=0$ the gap from the heat capacity, $\Delta_s\approx0.2J$, is a \emph{singlet} gap. It is about half the triplet gap $\Delta_t\simeq0.43J$ that sets the width of the $m_z=0$ plateau. We establish this with a model-independent argument comparing the decay of $C$ and $\chi_m$ (SM Fig.~S4A), and exact diagonalization of a 24-spin cluster supports it (SM). The excitations are collective: an isolated pair of simplices has a much larger triplet gap, $0.84J$.
+\item In the $\tfrac12$ plateau the lowest excitations are instead magnetic ($\Delta S^z=-1$). The activation gap of $\chi_m$ vanishes at both plateau edges and is maximal ($\approx0.09J$) near the plateau center, and at $h=2.25J$ the gap of $C$ is consistent with it.
+\item The $\tfrac13$ plateau has a smaller gap ($\approx0.04J$) and, unlike the $0$ and $\tfrac12$ plateaus, releases essentially all of its entropy. It is therefore not a liquid. This contrast also shows that the residual entropies elsewhere are not a bias of the method.
+\end{itemize}
+\end{reply}
+
+\newpage
+\begin{center}
+\textbf{\large Summary of changes}
+\end{center}
+All changes are marked in red; the structure and text of the manuscript are otherwise unchanged.
+\begin{itemize}
+\item Abstract, introduction, model and conclusion: the finite-temperature claims are stated precisely, including the crystal-selection temperature $T^{*}$ and the complementary relation to the $T=0$ results of Ref.~[7]. The argument for the absence of a transition based on a smooth $C(T)$ was removed, as was the statement attributing the crystals of Ref.~[7] to their unit cell and initial states. ``Phase diagram'' was replaced by ``crossover diagram''.
+\item Results at zero field: convergence of the residual entropy to the Bethe (BP) and honeycomb (loop-corrected) dimer entropies; distinction between singlet and triplet gaps; free-energy comparison with the crystal of Ref.~[7] giving $T^{*}$; clarified discussion of the six-site unit cell and of the BP correlator.
+\item Results in a field: overlay of crossover features from different observables; residual entropy $\simeq\frac16\ln2$ and magnetic gap of the $\frac12$ plateau; entropy release in the $\frac13$ plateau; the states of Ref.~[7] for $2.0\lesssim h/J\lesssim2.6$ are not ground states; converged switching anomaly.
+\item \textbf{Fig.~1C}: entropy with inset showing convergence to the Bethe and honeycomb dimer entropies; formula in Fig.~1B restricted to $T^{*}\lesssim T\ll\Delta_s$. \textbf{Fig.~2}: specific heat with singlet-gap fit, and new free-energy panel giving $T^{*}$ (the energy panel moved to the SM). \textbf{Fig.~3}: crossover features overlaid on all heat maps, with bond-dimension error bars; labeled inset in A. \textbf{Fig.~4}: regenerated, with labeled insets.
+\item SM: new sections ``Accuracy and convergence'' (Fig.~S2, Table~S1), ``Energy scales and the crystal selection temperature'' (Fig.~S4, exact diagonalization), ``Crossover features at fixed temperature'' (Fig.~S5) and ``Six-site unit cell and BP correlation length'' (Fig.~S6); conclusions added to the comparison with CTMRG (Fig.~S3) and to the one-third plateau (Fig.~S7).
+\item Bond dimension renamed $D$ throughout; Ref.~[7] updated to its published version; references added on the Bethe dimer entropy and the Coulomb phase.
+\end{itemize}
+
+\end{document}
