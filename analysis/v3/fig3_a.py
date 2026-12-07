@@ -66,13 +66,13 @@ for t, c in zip(TS, rocket(3, 0.7, 0.15)): ax.plot(hs, M[np.argmin(abs(T - t))],
 ax.plot(gh, gm, color='k', ls=':', lw=2.2, label=r'$T = 0$')
 ax.set(xlim=(0, 4), ylim=(0, 1), xlabel=r'$h/J$', ylabel=r'$m_z$'); ax.set_xticks([0, 1, 2, 3, 4])
 ax.set_yticks([0, 1/3, 1/2, 2/3, 1]); ax.set_yticklabels([r'$0$', r'$\frac{1}{3}$', r'$\frac{1}{2}$', r'$\frac{2}{3}$', r'$1$'])
-ax.legend(loc='lower right', fontsize=fs - 5, handlelength=1.3, borderpad=0.3, labelspacing=0.25)
+ax.legend(loc='lower right', fontsize=fs - 4, handlelength=1.0, borderpad=0.25, labelspacing=0.15, handletextpad=0.4, borderaxespad=0.3)
 ia = inset(ax, [0.1, 0.6, 0.47, 0.36])
 for t, c in zip(TS, rocket(3, 0.7, 0.15)): ia.plot(hs, M[np.argmin(abs(T - t))], color=c, lw=2.2)
 ia.plot(gh, gm, color='k', ls=':', lw=2.0)
 for y in (1 / 3, 0.5): ia.axhline(y, color=GREY, lw=1.0, ls='--', zorder=0)
 ia.set(xlim=(1.7, 2.6), ylim=(0.3, 0.53)); ia.set_xticks([1.8, 2.2, 2.6]); ia.set_yticks([1/3, 1/2]); ia.set_yticklabels([r'$\frac{1}{3}$', r'$\frac{1}{2}$'])
-ia.tick_params(labelsize=fs - 6)
+ia.tick_params(labelsize=fs - 3)
 
 # ---------- C, D. heat maps, log colour scale, with the plateau domes ----------
 def heat(k, Z, vmax, ticks, labels, name, letter):

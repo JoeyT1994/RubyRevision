@@ -48,11 +48,11 @@ a2.plot(H12[dn], G12[dn, 1], 's', ms=10, color=C12, mec='k', mew=1, label=r'$\do
 a2.plot(H12[up], G12[up, 0], 's', ms=10, color='white', mec=C12, mew=2, label=r'$\uparrow$ particles')
 a1.set(xlim=(0, 0.46), ylim=(0, 0.25), ylabel=r'$\Delta/J$'); a1.set_xticks([0, 0.2, 0.4])
 a2.set(xlim=(2.17, 2.53)); a2.set_xticks([2.2, 2.35, 2.5]); a2.set_xticklabels([r'$2.2$', '', r'$2.5$']); plt.setp(a2.get_yticklabels(), visible=False)
-a1.legend(loc='lower left', fontsize=fs - 7, handlelength=1.1, borderpad=0.25, labelspacing=0.15, handletextpad=0.4)
+a1.legend(loc='lower left', fontsize=fs - 5, handlelength=0.9, borderpad=0.2, labelspacing=0.12, handletextpad=0.3, borderaxespad=0.2)
 eD = np.mean(G12[dn, 1] - H12[dn] / 2); eU = np.mean(G12[up, 0] + H12[up] / 2)      # intercepts at fixed slopes +-1/2
 xx = np.linspace(2.17, 2.53, 10)
 a2.plot(xx, eD + xx / 2, 'k--', lw=1.8, zorder=0); a2.plot(xx, eU - xx / 2, 'k--', lw=1.8, zorder=0)
-a2.legend(loc='upper left', fontsize=fs - 6, handlelength=1.3, borderpad=0.3, labelspacing=0.2, handletextpad=0.3, ncol=1)
+a2.legend(loc='upper left', fontsize=fs - 4, handlelength=1.3, borderpad=0.3, labelspacing=0.2, handletextpad=0.3, ncol=1)
 a1.set_title(r'$m_z = 0$', fontsize=fs - 2)
 a2.set_title(r'$m_z = \frac{1}{2}$', fontsize=fs - 2)
 a1.set_xlabel(r'$h/J$', x=1.04)
@@ -67,8 +67,9 @@ def fresh(D, h, bt):
 c0 = fig.add_subplot(gB[0]); c1 = fig.add_subplot(gB[1], sharey=c0)
 for y in (0.5, 4 / 7, 1.0):
     for ax in (c0, c1): ax.axhline(y, color=GREY, ls='--', lw=1.5, zorder=0)
-for y, lab, va in ((0.5, r'$\frac{1}{2}$, BP', 'top'), (4 / 7, r'$\frac{4}{7}$, dimer model', 'bottom'), (1.0, r'$1$, triplets', 'bottom')):
-    c0.text(0.045, y + (0.012 if va == 'bottom' else -0.012), lab, fontsize=fs - 6, va=va, ha='left', color='dimgray')
+for y, lab in ((4 / 7, r'$\frac{4}{7}$, dimer model'), (1.0, r'$1$, triplets')):
+    c0.text(0.045, y + 0.012, lab, fontsize=fs - 4, va='bottom', ha='left', color='dimgray')
+c1.text(2.326, 0.488, r'$\frac{1}{2}$, BP', fontsize=fs - 4, va='top', ha='right', color='dimgray')
 for B, c in zip((30, 40, 50), rocket(3, 0.2, 0.65)):
     i = np.argmin(abs(beta - B)); x0, s0, x1, s1 = [], [], [], []
     for j in range(2, len(hs) - 2):
@@ -84,7 +85,7 @@ for D, mk, runs in ((64, 's', [((0.125, 0.175), '50.0'), ((0.225, 0.275), '45.0'
         c0.plot((h1 + h2) / 2, s_ratio(40, h1, h2, np.interp(40, *u), np.interp(40, *v)), mk, ms=11, color='white', mec='k', mew=1.8, zorder=5,
                 label=(r'$D = %d$, $\beta J = 40$' % D) if h1 == 0.125 else None)
 c0.set(xlim=(0.03, 0.37), ylim=(0.3, 1.1), ylabel=r'$s$'); c0.set_xticks([0.1, 0.2, 0.3]); c0.set_xlabel(r'$h/J$', x=0.81)
-c0.legend(loc='center', bbox_to_anchor=(0.6, 0.64), fontsize=fs - 6, ncol=1, handlelength=1.4, labelspacing=0.2, borderpad=0.3)
+c0.legend(loc='center', bbox_to_anchor=(0.6, 0.625), fontsize=fs - 5, ncol=1, handlelength=1.4, labelspacing=0.2, borderpad=0.3)
 c0.set_title(r'$m_z = 0$', fontsize=fs - 2)
 c1.set(xlim=(2.16, 2.33)); c1.set_xticks([2.2, 2.3]); plt.setp(c1.get_yticklabels(), visible=False)
 c1.set_title(r'$m_z = \frac{1}{2}$', fontsize=fs - 2)
@@ -94,12 +95,12 @@ ax = fig.add_subplot(G[2])
 for h1, h2 in [(0, 0.425), (1.8, 1.875), (2.2, 2.525)]: ax.axvspan(h1, h2, color='whitesmoke', lw=0, zorder=0)
 top = ax.secondary_xaxis('top'); top.set_xticks([0.21, 1.84, 2.36]); top.set_xticklabels([r'$m_z\!=\!0$', r'$\frac{1}{3}$', r'$\frac{1}{2}$'], fontsize=fs - 4); top.tick_params(length=0, pad=2)
 for y, lab, dy in [(S0_BETHE, r'$\lambda_{\rm B}/3$', -0.007), (S0_LC1, r'$\lambda_{\rm B}/3 + W_6$', 0.007), (np.log(2) / 6, r'$\frac{1}{6}\ln 2$', 0.0)]:
-    ax.axhline(y, color=GREY, ls='--', lw=1.5, zorder=1); ax.text(4.06, y + dy, lab, fontsize=fs - 5, ha='left', va='center', color='dimgray')
+    ax.axhline(y, color=GREY, ls='--', lw=1.5, zorder=1); ax.text(4.06, y + dy, lab, fontsize=fs - 3, ha='left', va='center', color='dimgray')
 ax.plot(hs, S[-1], color=CRIMSON, lw=2.6, label=r'BP, $D = 96$')
 for hh in ('0.0', '2.25'):
     r = load_run(128, hh, '200.0'); ax.plot(float(hh), r['s_lc'][-1], 'D', ms=11, color='white', mec='k', mew=1.8, zorder=5, label=r'Loop corr., $D = 128$' if hh == '0.0' else None)
 ax.set(xlim=(0, 4), ylim=(0, 0.175), xlabel=r'$h/J$', ylabel=r'$s$'); ax.set_xticks([0, 1, 2, 3, 4]); ax.set_yticks([0, 0.05, 0.1, 0.15])
-ax.legend(loc='upper right', bbox_to_anchor=(0.985, 0.985), fontsize=fs - 6, handlelength=1.3, borderpad=0.3)
+ax.legend(loc='upper right', bbox_to_anchor=(0.985, 0.985), fontsize=fs - 4, handlelength=1.3, borderpad=0.3)
 ax.set_title(r'Entropy Density, $T = 0.005J$', pad=38); label(ax, 'C', x=-0.13, y=1.13)
 save(fig, 'Fig4_stab')
 print('m=0 gaps', np.round(g0[:, :2], 3).tolist())

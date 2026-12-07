@@ -164,6 +164,7 @@ ax2.plot([1.5, 1.95], [0.26, 0.26], color=NAVY, lw=1.7); ax2.text(2.1, 0.26, 'st
 ax2.plot([1.5, 1.95], [-0.26, -0.26], color=SKY, lw=1.1, ls=(0, (2.2, 1.6))); ax2.text(2.1, -0.26, 'weak correlations', fontsize=9, va='center')
 ax2.set_xlim(-2.0, 5.2); ax2.set_ylim(-0.9, 0.9)
 
+IF = 8.8                      # one size for all inset and legend text
 # ================= C: entropy density =================
 def at(r, key, T):
     ok = np.isfinite(r[key]); return r[key][ok][np.argmin(abs(r['betas'][ok] - 1 / T))]
@@ -172,15 +173,15 @@ ax = fig.add_subplot(gs[2]); r = runs[128]; T = 1 / r['betas'][1:]
 ax.axhline(np.log(2), color=GREY, lw=1.3, ls='--'); ax.text(8, np.log(2) + 0.012, r'$\ln 2$', ha='right', va='bottom', fontsize=9)
 ax.plot(T, r['s'][1:], color=CRIMSON, lw=1.6, label=r'BP'); ax.plot(T, r['s_lc'][1:], color='k', lw=1.5, ls=':', label='Loop corr.')
 ax.set_xscale('log'); ax.set(xlim=(5e-3, 10), ylim=(0, 0.8), xlabel=r'Temperature $T/J$'); ax.set_yticks([0, 0.2, 0.4, 0.6]); ax.set_xticks([1e-2, 1e-1, 1, 10])
-ax.set_title('Entropy Density'); ax.legend(loc='lower right', handlelength=1.6, borderpad=0.35)
-ia = ax.inset_axes([0.07, 0.36, 0.5, 0.47]); Ds = np.array(sorted(runs))
+ax.set_title('Entropy Density'); ax.legend(loc='lower right', handlelength=1.6, borderpad=0.35, fontsize=IF)
+ia = ax.inset_axes([0.06, 0.35, 0.56, 0.5]); Ds = np.array(sorted(runs))
 for y, c, ls, lab, va, dy in ((S0_EXACT, GREY, '--', r'$\lambda/3$', 'bottom', 0.0003), (S0_LC1, 'k', ':', r'$\lambda_{\rm B}/3 + W_6$', 'bottom', 0.0003),
                               (S0_BETHE, CRIMSON, ':', r'$\lambda_{\rm B}/3$', 'top', -0.0004)):
-    ia.axhline(y, color=c, lw=1.0, ls=ls); ia.text(0.0003, y + dy, lab, color=c, fontsize=7.6, va=va, ha='left')
-ia.plot(1 / Ds, [at(runs[D], 's', 0.01) for D in Ds], 'o-', color=CRIMSON, ms=3.2, lw=1.0, mec='k', mew=0.4)
-ia.plot(1 / Ds, [at(runs[D], 's_lc', 0.01) for D in Ds], 's:', color='k', ms=3.0, lw=1.0)
-ia.set_xlim(0, 0.0112); ia.set_ylim(0.0405, 0.0575); ia.set_xticks([0, 1 / 96]); ia.set_xticklabels([r'$0$', r'$1/96$'])
-ia.set_yticks([]); ia.tick_params(labelsize=7.6, length=2.5, width=0.8); ia.set_xlabel(r'$1/D$', fontsize=8, labelpad=-7)
+    ia.axhline(y, color=c, lw=1.0, ls=ls); ia.text(0.0003, y + dy, lab, color=c, fontsize=IF, va=va, ha='left')
+ia.plot(1 / Ds, [at(runs[D], 's', 0.01) for D in Ds], 'o-', color=CRIMSON, ms=3.6, lw=1.1, mec='k', mew=0.4)
+ia.plot(1 / Ds, [at(runs[D], 's_lc', 0.01) for D in Ds], 's:', color='k', ms=3.4, lw=1.1)
+ia.set_xlim(0, 0.0114); ia.set_ylim(0.0398, 0.0582); ia.set_xticks([0, 1 / 96]); ia.set_xticklabels([r'$0$', r'$1/96$'])
+ia.set_yticks([]); ia.tick_params(labelsize=IF, length=2.5, width=0.8, pad=2); ia.set_xlabel(r'$1/D$', fontsize=IF, labelpad=-8.5)
 for sp in ia.spines.values(): sp.set_linewidth(1.0)
 letter(ax, 'C', dx=-0.03)
 
@@ -189,17 +190,18 @@ ax = fig.add_subplot(gs[3])
 cruns = {16: ('100.0', 'ComputedLogZ'), 64: ('200.0', 'V2'), 96: ('200.0', 'V2'), 196: ('100.0', 'CorrLength')}
 cols = dict(zip(cruns, [sns.color_palette('rocket', as_cmap=True)(x) for x in np.linspace(0.05, 0.7, 4)]))
 for D, (bm, kind) in cruns.items():
-    r = load_run(D, '0.0', bm, kind=kind); T = 1 / r['betas'][1:]; ax.plot(T, r['cv'][1:], color=cols[D], lw=1.5, label=r'$D = %d$' % D)
+    r = load_run(D, '0.0', bm, kind=kind); T = 1 / r['betas'][1:]; ax.plot(T, r['cv'][1:], color=cols[D], lw=1.5, label=r'$%d$' % D)
 ax.set_xscale('log'); ax.set(xlim=(5e-3, 10), ylim=(-0.01, 0.65), xlabel=r'Temperature $T/J$'); ax.set_yticks([0, 0.2, 0.4, 0.6]); ax.set_xticks([1e-2, 1e-1, 1, 10]); ax.set_title('Heat Capacity')
-ax.legend(loc='upper left', handlelength=0.7, borderpad=0.22, labelspacing=0.1, fontsize=6.8, handletextpad=0.3, borderaxespad=0.25)
+ax.legend(loc='upper left', title=r'$D$', title_fontsize=IF, handlelength=0.8, borderpad=0.25, labelspacing=0.12, fontsize=IF, handletextpad=0.35, borderaxespad=0.25)
 r = load_run(196, '0.0', '100.0', kind='CorrLength'); b = r['betas']; m = (b > 20) & (b < 40)
 p = np.polyfit(b[m], np.log(r['cv'][m] / b[m] ** 2), 1); gap = -p[0]
 ax.fill_between([1 / 40, 1 / 20], -0.01, 0.27, color='whitesmoke', zorder=0)
-ia = ax.inset_axes([0.47, 0.6, 0.4, 0.36]); ia.set_facecolor('whitesmoke'); ia.yaxis.tick_right(); ia.yaxis.set_label_position('right')
-ia.semilogy(b[m], r['cv'][m] / b[m] ** 2, color=cols[196], lw=1.5); ia.semilogy(b[m], np.exp(np.polyval(p, b[m])), 'k--', lw=0.9)
-ax.text(0.2, 0.235, r'$\Delta_s = %.2fJ$' % gap, fontsize=8, ha='left', va='bottom')
-ia.set_xlim(19, 41); ia.set_xticks([20, 40]); ia.tick_params(labelsize=7.6, length=2.5, width=0.8, which='both'); ia.minorticks_off()
-ia.set_xlabel(r'$\beta J$', fontsize=8, labelpad=-8); ia.set_ylabel(r'$C_v/\beta^2$', fontsize=8, labelpad=1)
+ia = ax.inset_axes([0.41, 0.48, 0.45, 0.49]); ia.set_facecolor('whitesmoke'); ia.yaxis.tick_right(); ia.yaxis.set_label_position('right')
+ia.semilogy(b[m], r['cv'][m] / b[m] ** 2, color=cols[196], lw=1.6); ia.semilogy(b[m], np.exp(np.polyval(p, b[m])), 'k--', lw=1.0)
+ia.text(0.5, 0.06, r'$\Delta_s\!=\!%.2fJ$' % gap, transform=ia.transAxes, ha='center', va='bottom', fontsize=IF)
+ia.set_xlim(19, 41); ia.set_xticks([20, 40]); ia.tick_params(labelsize=IF, length=2.5, width=0.8, which='both', pad=2); ia.minorticks_off()
+yy = r['cv'][m] / b[m] ** 2; ia.set_ylim(yy.min() / 5.5, yy.max() * 1.5); ia.set_yticks([1e-5, 1e-4])
+ia.set_xlabel(r'$\beta J$', fontsize=IF, labelpad=-8.5); ia.set_ylabel(r'$C_v/\beta^2$', fontsize=IF, labelpad=1)
 for sp in ia.spines.values(): sp.set_linewidth(1.0)
 letter(ax, 'D', dx=-0.03)
 
@@ -212,7 +214,7 @@ ax.axhline(1/3, color=GREY, lw=1.0, ls=':', zorder=0); ax.axhline(1/12, color=GR
 for idx, mk, msz, c, lab in cls: ax.plot(n[idx], eigs[idx], mk, ms=msz, color=c, mec='k', mew=0.5, ls='none', label=lab)
 ax.set(xlim=(0, 24.5), ylim=(-0.015, 0.36)); ax.set_xticks([1, 7, 13, 19]); ax.set_yticks([0, 1/12, 1/3]); ax.set_yticklabels([r'$0$', r'$\frac{1}{12}$', r'$\frac{1}{3}$'])
 ax.set_ylabel(r'$\lambda_i$', labelpad=1); ax.set_xlabel(r'$i$', labelpad=1); ax.set_title('Simplex Pair RDM')
-ax.legend(loc='center right', bbox_to_anchor=(1, 0.6), title=r'$\langle \mathbf{S}_a\cdot\mathbf{S}_b\rangle$', fontsize=7.5, title_fontsize=8, handletextpad=0.2, labelspacing=0.35, borderpad=0.35)
+ax.legend(loc='center right', bbox_to_anchor=(1, 0.6), title=r'$\langle \mathbf{S}_a\cdot\mathbf{S}_b\rangle$', fontsize=IF, title_fontsize=IF, handletextpad=0.2, labelspacing=0.3, borderpad=0.35)
 letter(ax, 'E', dx=-0.045)
 fig.savefig(OUT + 'Fig1_v5.pdf'); fig.savefig(SCR + 'Fig1_v5.png', dpi=170)
 print('gap', gap)
