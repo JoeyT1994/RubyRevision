@@ -135,19 +135,20 @@ rng = np.random.default_rng(7)
 fig.text(xB, 0.96, r'\textbf{B.}', fontsize=11.5, ha='left', va='center')
 fig.text(xB + wB / 2, 0.925, r'Simplex liquid, $T \ll \Delta_s$', fontsize=10.5, ha='center', va='center')
 fig.text(xB + wB / 2, 0.81, r'$\rho(T) \simeq \frac{1}{|\mathcal{D}|}\sum_{d \in \mathcal{D}} |\psi_d\rangle\langle\psi_d|$', fontsize=10.5, ha='center', va='center')
-wwin = 0.245 * wB; hwin = wwin * 9.5 / 2.6; gap = (0.88 * wB - 3 * wwin) / 2
-for n in range(3):
-    ax = fig.add_axes([xB + n * (wwin + gap), 0.3, wwin, hwin]); ax.set_aspect('equal'); ax.axis('off')
+wwin = 0.235 * wB; hwin = wwin * 9.5 / 2.6; gap = (0.86 * wB - 3 * wwin) / 2; rows = (0.505, 0.265)
+for n in range(5):                                                            # three coverings on the first line, two on the second
+    row, colm = divmod(n, 3); x0w, y0w = xB + colm * (wwin + gap), rows[row]
+    ax = fig.add_axes([x0w, y0w, wwin, hwin]); ax.set_aspect('equal'); ax.axis('off')
     mset = random_covering(pts, edges, nbr, rng)
     for i, j in edges:
         if (i, j) in mset: capsule(ax, pts[i], pts[j], 0.4, fc=PINK, ec='k', lw=0.5, zorder=1)
     for i, j in edges: seg(ax, pts[i], pts[j], color=NAVY if (i, j) in mset else '0.6', lw=1.6 if (i, j) in mset else 0.5, zorder=2)
     for p in pts: ax.add_patch(Circle(p, 0.19, fc=SITE, ec='k', lw=0.45, zorder=3))
     ax.set_xlim(-3.0, 3.0); ax.set_ylim(-3.0, 3.0); fade(ax, width=0.17)
-    fig.text(xB + n * (wwin + gap) + wwin + gap / 2, 0.31 + hwin / 2, r'$+$', fontsize=11, ha='center', va='center') if n < 2 else None
-fig.text(xB + 3 * wwin + 2 * gap + 0.004, 0.31 + hwin / 2, r'$+\cdots$', fontsize=11, ha='left', va='center')
+    fig.text(x0w + wwin + gap / 2, y0w + hwin / 2, r'$+$' if n < 4 else r'$+\cdots$', fontsize=11, ha='center' if n < 4 else 'left', va='center') if n != 4 else \
+        fig.text(x0w + wwin + 0.006, y0w + hwin / 2, r'$+\cdots$', fontsize=11, ha='left', va='center')
 # zoom: one strongly paired pair of simplices and its weak bonds to the neighbours
-ax2 = fig.add_axes([xB, 0.01, wB, 0.27]); ax2.set_aspect('equal'); ax2.axis('off')
+ax2 = fig.add_axes([xB, 0.0, wB, 0.235]); ax2.set_aspect('equal'); ax2.axis('off')
 qA, qB = np.array([-0.5, 0.0]), np.array([0.5, 0.0]); dA, dB = [0, 120, -120], [180, 60, -60]
 capsule(ax2, qA, qB, 0.52, fc=PINK, ec='k', lw=0.7, zorder=0)
 jh, jd = link_bonds(qA, qB)
