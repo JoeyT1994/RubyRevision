@@ -18,3 +18,9 @@ __pycache__/
 *.pyc
 .DS_Store
 .claude/
+# per-document PDFs and bibliographies (Overleaf builds them; the combined PDFs are tracked)
+*.bbl
+main_nosupp.pdf
+supplemental.pdf
+annotated_main_nosupp.pdf
+annotated_supplemental.pdf
