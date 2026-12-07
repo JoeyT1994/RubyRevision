@@ -113,18 +113,17 @@ c0 = fig.add_subplot(gB[0]); c1 = fig.add_subplot(gB[1], sharey=c0)
 for y in (0.5, 4 / 7, 1.0):
     for ax in (c0, c1): ax.axhline(y, color=GREY, ls='--', lw=1.5, zorder=0)
 for y, lab in ((4 / 7, r'$\frac{4}{7}$, dimer model'), (1.0, r'$1$, triplets')):
-    c0.text(0.045, y + 0.012, lab, fontsize=fs - 4, va='bottom', ha='left', color='dimgray')
-c1.text(2.326, 0.488, r'$\frac{1}{2}$, BP', fontsize=fs - 4, va='top', ha='right', color='dimgray')
+    c0.text(0.066, y + 0.012, lab, fontsize=fs - 4, va='bottom', ha='left', color='dimgray')
+c1.text(2.33, 0.488, r'$\frac{1}{2}$, BP', fontsize=fs - 4, va='top', ha='right', color='dimgray')
 for ax, cs in ((c0, CS0), (c1, CS12)):
     if len(cs) == 0: continue
-    ax.fill_between(cs[:, 0], cs[:, 2], cs[:, 3], color=CRIMSON, alpha=0.18, lw=0)
     ax.plot(cs[:, 0], cs[:, 1], 'o-', color=CRIMSON, ms=7, lw=2.4, mec='k', mew=0.8, label=r'BP, $D = 128$')
     lc = cs[:, 0] > 0.12            # below h = 0.125J the magnetization is too close to the noise floor for the field derivative
     ax.plot(cs[lc, 0], cs[lc, 4], 's:', color='k', ms=6, lw=2.2, label='Loop corrected')
-c0.set(xlim=(0.03, 0.37), ylim=(0.3, 1.1), ylabel=r'$s$'); c0.set_xticks([0.1, 0.2, 0.3]); c0.set_xlabel(r'$h/J$', x=0.81)
+c0.set(xlim=(0.06, 0.34), ylim=(0.3, 1.1), ylabel=r'$s$'); c0.set_xticks([0.1, 0.2, 0.3]); c0.set_xlabel(r'$h/J$', x=0.81)
 c0.legend(loc='center', bbox_to_anchor=(0.6, 0.72), fontsize=fs - 4, handlelength=1.6, borderpad=0.3)
 c0.set_title(r'$m_z = 0$', fontsize=fs - 2)
-c1.set(xlim=(2.16, 2.34)); c1.set_xticks([2.2, 2.3]); plt.setp(c1.get_yticklabels(), visible=False)
+c1.set(xlim=(2.165, 2.335)); c1.set_xticks([2.2, 2.3]); plt.setp(c1.get_yticklabels(), visible=False)
 c1.set_title(r'$m_z = \frac{1}{2}$', fontsize=fs - 2)
 c0.text(0.83, 1.13, 'Carrier Spin', transform=c0.transAxes, ha='center', va='bottom', fontsize=fs + 2); label(c0, 'B', x=-0.25, y=1.13)
 # ---------- C. entropy at T = 0.005J ----------
