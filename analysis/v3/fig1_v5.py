@@ -59,7 +59,7 @@ def capsule(ax, p, q, w, **kw):
 def seg(ax, a, b, **kw): ax.plot([a[0], b[0]], [a[1], b[1]], solid_capstyle='round', **kw)
 
 fig = plt.figure(figsize=(9.5, 2.6))
-gs = fig.add_gridspec(1, 5, width_ratios=[1.5, 2.45, 1.8, 1.8, 1.4], wspace=0.36, left=0.005, right=0.995, top=0.885, bottom=0.16)
+gs = fig.add_gridspec(1, 5, width_ratios=[1.5, 2.45, 1.85, 1.85, 1.15], wspace=0.36, left=0.005, right=0.995, top=0.885, bottom=0.16)
 def letter(ax, s, dx=-0.02): fig.text(ax.get_position().x0 + dx, 0.96, r'\textbf{%s.}' % s, fontsize=11.5, ha='left', va='center')
 
 # ================= A: ruby lattice and two-site iTNS =================
@@ -196,12 +196,13 @@ ax.legend(loc='upper left', title=r'$D$', title_fontsize=IF, handlelength=0.8, b
 r = load_run(196, '0.0', '100.0', kind='CorrLength'); b = r['betas']; m = (b > 20) & (b < 40)
 p = np.polyfit(b[m], np.log(r['cv'][m] / b[m] ** 2), 1); gap = -p[0]
 ax.fill_between([1 / 40, 1 / 20], -0.01, 0.27, color='whitesmoke', zorder=0)
-ia = ax.inset_axes([0.41, 0.48, 0.45, 0.49]); ia.set_facecolor('whitesmoke'); ia.yaxis.tick_right(); ia.yaxis.set_label_position('right')
+ia = ax.inset_axes([0.41, 0.47, 0.56, 0.5]); ia.set_facecolor('whitesmoke')
 ia.semilogy(b[m], r['cv'][m] / b[m] ** 2, color=cols[196], lw=1.6); ia.semilogy(b[m], np.exp(np.polyval(p, b[m])), 'k--', lw=1.0)
 ia.text(0.5, 0.06, r'$\Delta_s\!=\!%.2fJ$' % gap, transform=ia.transAxes, ha='center', va='bottom', fontsize=IF)
 ia.set_xlim(19, 41); ia.set_xticks([20, 40]); ia.tick_params(labelsize=IF, length=2.5, width=0.8, which='both', pad=2); ia.minorticks_off()
-yy = r['cv'][m] / b[m] ** 2; ia.set_ylim(yy.min() / 5.5, yy.max() * 1.5); ia.set_yticks([1e-5, 1e-4])
-ia.set_xlabel(r'$\beta J$', fontsize=IF, labelpad=-8.5); ia.set_ylabel(r'$C_v/\beta^2$', fontsize=IF, labelpad=1)
+yy = r['cv'][m] / b[m] ** 2; ia.set_ylim(yy.min() / 5.5, yy.max() * 1.6); ia.set_yticks([]); ia.minorticks_off(); ia.tick_params(axis='y', which='both', left=False, right=False)
+ia.text(0.96, 0.93, r'$\log (C_v/\beta^2)$', transform=ia.transAxes, ha='right', va='top', fontsize=IF)
+ia.set_xlabel(r'$\beta J$', fontsize=IF, labelpad=-8.5)
 for sp in ia.spines.values(): sp.set_linewidth(1.0)
 letter(ax, 'D', dx=-0.03)
 
