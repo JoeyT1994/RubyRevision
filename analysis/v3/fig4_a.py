@@ -99,7 +99,7 @@ def carrier(hgrid, plateau):
             sb.append(s_ratio(B, float(h0), float(h2), y(mm[0]), y(mm[1]), plateau)); sl.append(s_ratio(B, float(h0), float(h2), y(ml[0]), y(ml[1]), plateau))
         if sb: out.append((float(h1), np.nanmean(sb), np.nanmin(sb), np.nanmax(sb), np.nanmean(sl)))
     return np.array(out)
-fmt = lambda x: ('%.3f' % x).rstrip('0').rstrip('.') if x % 0.1 else '%.1f' % x
+fmt = lambda x: (lambda t: t if '.' in t else t + '.0')(('%.3f' % x).rstrip('0').rstrip('.'))      # Julia's float printing: 0.25, 1.0
 HG0 = [fmt(x) for x in np.arange(0.05, 0.3501, 0.025)]; HG12 = [fmt(x) for x in np.arange(2.15, 2.3501, 0.025)]
 CS0, CS12 = carrier(HG0, 0.0), carrier(HG12, 0.5)
 c0 = fig.add_subplot(gB[0]); c1 = fig.add_subplot(gB[1], sharey=c0)
