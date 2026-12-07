@@ -7,7 +7,13 @@ maxiter = length(ARGS) >= 4 ? parse(Int, ARGS[4]) : 60
 if file == "rvb"
     A, B, _ = rvb_tensors(); name = "RVB"
 else
-    st = deserialize(file); A, B = physical(st); name = basename(file)
+    x = deserialize(file); name = basename(file)
+    if x isa Tuple    # C3-symmetric (A, B) from rvb_symsu.jl
+        A, B = x; st, _ = symmetric_vidal(A, B)
+        @printf("C3 check: |rot(A) - A| = %.1e |rot(B) - B| = %.1e\n", norm(rotate_A(A) - A), norm(rotate_B(B) - B))
+    else
+        st = x; A, B = physical(st)
+    end
     E, el, et = su_energy(st)
     @printf("%s: E_SU = %.10f e_link = %.7f %.7f %.7f\n", name, E, el...)
 end

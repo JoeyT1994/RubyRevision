@@ -3,6 +3,9 @@
 # same contraction with O inserted on one triangle of the hexagon, L_O, has BP value ⟨O⟩_BP. To first order in the loop
 # expansion (three hexagons through each triangle):  ⟨O⟩_LC = ⟨O⟩_BP + 3 (L_O − ⟨O⟩_BP L).
 # Used by fresh.jl when LCMAG=1 to store the loop-corrected magnetization as an expectation value within each run.
+# CAVEAT (2026-12-07, D = 128 runs): this inserts O only on the loop itself and keeps the BP messages fixed, so it is not the field
+# derivative of the loop-corrected free energy. On the m_z = 1/2 plateau it leaves a temperature-independent offset of ~6e-4 in m_z
+# (m_z > 1/2 at h = 2.35), whereas (2/beta) dDelta/dh vanishes as 1/beta. The paper figures use the free-energy derivative (fig4_a.py).
 
 # norm factors of triangle v with Z inserted on its physical spin i (ancillas and the other spins traced)
 function z_factors(ρ, s, v, i, dtype)

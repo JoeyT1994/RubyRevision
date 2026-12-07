@@ -51,3 +51,15 @@ blue `\rev` colour with black. Data live on ceph: `/mnt/home/jtindall/ceph/Data/
   tendency); strongly enhanced at h = 1.8-2.1 (T chi_O ~ 1.25 at T = 0.02, h = 1.9) but non-divergent.
 - Double-layer BP vs iCTMRG on thermal states (D = 16, beta = 100/200/500): running as systemd user units
   ctm-double-D16-b{100,200,500}; logs in ceph .../gs_ctmrg/thermal/logs/double_D16_b*.log.
+
+## Update 2026-12-07 (evening)
+- 22 loop-corrected D = 128 carrier runs (jobs 7633260-81, h = 0.05-0.35 and 2.15-2.35, step 0.025, to beta = 50): all
+  COMPLETED, files `Fresh_Chi128h{h}Beta0.0to50.0_F32_2ndorder.npz` with `mag_lc`, `mag_bpl`, `delta_lc`.
+- The direct loop-corrected magnetization of `loop_obs.jl` (`mag_lc`) is NOT used in the paper: on the m_z = 1/2 plateau it
+  leaves a temperature-independent offset of ~6e-4 (m_z > 1/2 at h = 2.35), because it keeps the BP messages fixed and so
+  is not the field derivative of the corrected free energy. The free-energy route, |m|_LC = |m| + (2/beta) dDelta/dh with
+  central differences on the 0.025 J grid, is smooth and vanishes as 1/beta; `analysis/v3/fig4_a.py` uses it.
+- Result: the loop correction changes the carrier spin by < 0.01 in both plateaus (m_z = 0: s = 0.50-0.55 for
+  h = 0.125-0.3; m_z = 1/2: 0.52-0.58 for h = 2.225-2.3). The earlier "+0.02 (D = 64)" was noise.
+- Paper Fig. 3 is now the D = 128 version (B, C: BP and loop corrected; A: gaps at D = 96). Prose sweep done.
+- Still running: double-layer BP vs iCTMRG on D = 16 thermal states (jobs 7631588-90, ccq).

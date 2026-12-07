@@ -12,7 +12,7 @@ A, B = init in ("rvb", "rnd") ? sym_start(D, init) : deserialize(init)
 t0 = time()
 save(A, B, τ) = (serialize(joinpath(OUT, "sym_$(tag)_D$(D).jls"), (A, B)); serialize(joinpath(OUT, "sym_$(tag)_D$(D)_tau$(τ).jls"), (A, B));
     @printf("SAVED τ = %.4f (%.1f min)\n", τ, (time() - t0) / 60); flush(stdout))
-A, B = run_sym_su(A, B, D, τs; nmax = 6000, check = 50, tol = 1e-10, save)
+A, B = run_sym_su(A, B, D, τs; nmax = parse(Int, get(ENV, "NMAX", "6000")), check = 50, tol = 1e-10, save)
 st, _ = symmetric_vidal(A, B)
 @printf("final D = %d E_SU = %.10f (%.1f min)\n", D, su_energy(st)[1], (time() - t0) / 60)
 println("λ: ", round.(st.λ[1]; sigdigits = 4))

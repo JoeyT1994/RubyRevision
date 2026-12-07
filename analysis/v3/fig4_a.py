@@ -61,9 +61,9 @@ a1.text(1.06, 1.13, 'Gap', transform=a1.transAxes, ha='center', va='bottom', fon
 import os, glob
 from scipy.integrate import cumulative_trapezoid
 from scipy.signal import savgol_filter
-def load128(h):
+def load128(h, order=(('50.0', ''), ('200.0', ''), ('50.0', 'carrier_BPonly/'))):
     """D = 128 run at field h: betas, m_z, energy and the per-spin loop correction Delta (nan where unavailable)."""
-    for bt, sub in (('50.0', ''), ('200.0', ''), ('50.0', 'carrier_BPonly/')):
+    for bt, sub in order:
         f = f'{R}/{sub}Fresh_Chi128h{h}Beta0.0to{bt}_F32_2ndorder.npz'
         if os.path.exists(f):
             d = np.load(f); bb = d['betas']; dl = np.full(len(bb), np.nan); m5 = bb >= 10
@@ -93,7 +93,15 @@ def carrier(hgrid, plateau):
         for B in BW:
             if min(runs[h]['b'][-1] for h in (h0, h1, h2)) < B: continue
             mm = [np.interp(B, runs[h]['b'], runs[h]['m']) for h in (h0, h2)]
-            ml = [np.interp(B, runs[h]['b'], runs[h]['ml']) for h in (h0, h2)]          # loop-corrected expectation value in each run
+            # loop-corrected m from the field derivative of the corrected free energy, |m|_LC = |m| + (2/beta) dDelta/dh,
+            # with dDelta/dh by central differences on the 0.025 J field grid (the direct expectation value of loop_obs.jl
+            # omits the response of the BP messages and leaves a constant offset on the m_z = 1/2 plateau)
+            ml = []
+            for j in (k - 1, k + 1):
+                lo, hi = max(j - 1, 0), min(j + 1, len(hgrid) - 1)
+                if runs[hgrid[lo]] is None or runs[hgrid[hi]] is None: ml.append(np.nan); continue
+                dD = (np.interp(B, runs[hgrid[hi]]['b'], runs[hgrid[hi]]['dl']) - np.interp(B, runs[hgrid[lo]]['b'], runs[hgrid[lo]]['dl'])) / (float(hgrid[hi]) - float(hgrid[lo]))
+                ml.append(np.interp(B, runs[hgrid[j]]['b'], runs[hgrid[j]]['m']) + 2 / B * dD)
             y = (lambda v: abs(v - 0.5)) if plateau else (lambda v: v)
             sb.append(s_ratio(B, float(h0), float(h2), y(mm[0]), y(mm[1]), plateau)); sl.append(s_ratio(B, float(h0), float(h2), y(ml[0]), y(ml[1]), plateau))
         if sb: out.append((float(h1), np.nanmean(sb), np.nanmin(sb), np.nanmax(sb), np.nanmean(sl)))
@@ -111,7 +119,8 @@ for ax, cs in ((c0, CS0), (c1, CS12)):
     if len(cs) == 0: continue
     ax.fill_between(cs[:, 0], cs[:, 2], cs[:, 3], color=CRIMSON, alpha=0.18, lw=0)
     ax.plot(cs[:, 0], cs[:, 1], 'o-', color=CRIMSON, ms=7, lw=2.4, mec='k', mew=0.8, label=r'BP, $D = 128$')
-    ax.plot(cs[:, 0], cs[:, 4], 's:', color='k', ms=6, lw=2.2, label='Loop corrected')
+    lc = cs[:, 0] > 0.12            # below h = 0.125J the magnetization is too close to the noise floor for the field derivative
+    ax.plot(cs[lc, 0], cs[lc, 4], 's:', color='k', ms=6, lw=2.2, label='Loop corrected')
 c0.set(xlim=(0.03, 0.37), ylim=(0.3, 1.1), ylabel=r'$s$'); c0.set_xticks([0.1, 0.2, 0.3]); c0.set_xlabel(r'$h/J$', x=0.81)
 c0.legend(loc='center', bbox_to_anchor=(0.6, 0.72), fontsize=fs - 4, handlelength=1.6, borderpad=0.3)
 c0.set_title(r'$m_z = 0$', fontsize=fs - 2)
@@ -129,7 +138,7 @@ for hh in ['0.0'] + [fmt(x) for x in np.arange(0.1, 4.001, 0.1)] + ['1.83', '2.0
     if hh in ('0.0', '2.025', '2.25'):
         r0 = load_run(128, hh, '200.0'); B = 200; ent.append((float(hh), np.interp(B, r0['betas'], r0['s']), np.interp(B, r0['betas'], r0['s_lc'])))
     else:
-        r = load128(hh)
+        r = load128(hh, order=(('200.0', ''),))
         if r is not None: ent.append((float(hh), *entropy128(r, 0.005)))
 ent = np.array(sorted(ent)); ok = np.isfinite(ent[:, 1])
 ax.plot(ent[ok, 0], ent[ok, 1], 'o-', color=CRIMSON, ms=6, lw=2.4, mec='k', mew=0.6, label=r'BP, $D = 128$')
