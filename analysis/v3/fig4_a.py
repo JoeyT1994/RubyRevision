@@ -63,12 +63,13 @@ from scipy.integrate import cumulative_trapezoid
 from scipy.signal import savgol_filter
 def load128(h):
     """D = 128 run at field h: betas, m_z, energy and the per-spin loop correction Delta (nan where unavailable)."""
-    for bt in ('200.0', '50.0'):
-        f = f'{R}/Fresh_Chi128h{h}Beta0.0to{bt}_F32_2ndorder.npz'
+    for bt, sub in (('50.0', ''), ('200.0', ''), ('50.0', 'carrier_BPonly/')):
+        f = f'{R}/{sub}Fresh_Chi128h{h}Beta0.0to{bt}_F32_2ndorder.npz'
         if os.path.exists(f):
             d = np.load(f); bb = d['betas']; dl = np.full(len(bb), np.nan); m5 = bb >= 10
             if m5.sum() > 25: dl[m5] = savgol_filter(d['delta_lc'][m5] / 3, 21, 2)
-            return dict(b=bb, m=np.abs(d['bp_szs']), e=d['bp_es'], dl=dl)
+            ml = -d['mag_lc'] if 'mag_lc' in d and np.isfinite(d['mag_lc'][1:]).all() else np.full(len(bb), np.nan)   # loop-corrected m (loop_obs.jl)
+            return dict(b=bb, m=np.abs(d['bp_szs']), e=d['bp_es'], dl=dl, ml=ml)
     return None
 def entropy128(r, T):
     bb, e = r['b'], r['e']; s = np.log(2) + bb * e - cumulative_trapezoid(e, bb, initial=0)
@@ -92,9 +93,7 @@ def carrier(hgrid, plateau):
         for B in BW:
             if min(runs[h]['b'][-1] for h in (h0, h1, h2)) < B: continue
             mm = [np.interp(B, runs[h]['b'], runs[h]['m']) for h in (h0, h2)]
-            dd = [np.interp(B, runs[h]['b'], runs[h]['dl']) for h in (h0, h1, h2)]
-            g = np.gradient(dd, [float(h0), float(h1), float(h2)], edge_order=2)      # dDelta/dh; m_LC = m + (2/beta) dDelta/dh
-            ml = [mm[0] + 2 / B * g[0], mm[1] + 2 / B * g[2]]
+            ml = [np.interp(B, runs[h]['b'], runs[h]['ml']) for h in (h0, h2)]          # loop-corrected expectation value in each run
             y = (lambda v: abs(v - 0.5)) if plateau else (lambda v: v)
             sb.append(s_ratio(B, float(h0), float(h2), y(mm[0]), y(mm[1]), plateau)); sl.append(s_ratio(B, float(h0), float(h2), y(ml[0]), y(ml[1]), plateau))
         if sb: out.append((float(h1), np.nanmean(sb), np.nanmin(sb), np.nanmax(sb), np.nanmean(sl)))

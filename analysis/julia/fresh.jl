@@ -4,6 +4,8 @@
 # obtain s_BP = ln2 + βe − ∫e dβ and s_LC = s_BP + Δ − β dΔ/dβ in post-processing (analysis/ruby_data.py).
 # usage: julia fresh.jl <hz> <chi> <beta_target> <dtau> <wall_hours> [<checkpoint.jld2> <beta0>]
 include("ruby_fast.jl")
+include("loop_obs.jl")
+const LCMAG = get(ENV, "LCMAG", "0") == "1"     # also store the loop-corrected magnetization (loop_obs.jl)
 const OUT = "/mnt/home/jtindall/ceph/Data/Ruby/Resubmission"
 hz, chi, beta_target, dτ, wall = parse(Float64, ARGS[1]), parse(Int, ARGS[2]), parse(Float64, ARGS[3]), parse(Float64, ARGS[4]), parse(Float64, ARGS[5])
 v1, v2, vms = (1,1), (3,1), ((2,1), (2,2), (2,3))
@@ -24,10 +26,10 @@ B = [adapt(dtype)(f(s, Jt, Jh, Jd, 2*dτ)) for f in (se_nw_gate, sw_ne_gate, n_s
 B3x2 = adapt(dtype)(n_s_gate(s, Jt, Jh, Jd, 4*dτ))
 kw = (; maxdim = chi, cutoff = 1e-12, normalize_tensors = false)
 nsteps = round(Int, (beta_target - beta0) / (4dτ))
-res = Dict("betas" => Float64[], "bp_es" => Float64[], "bp_szs" => Float64[], "delta_lc" => Float64[], "maxdim" => Float64[], "dtau" => [dτ], "beta0" => [beta0])
+res = Dict("betas" => Float64[], "bp_es" => Float64[], "bp_szs" => Float64[], "delta_lc" => Float64[], "mag_lc" => Float64[], "mag_bpl" => Float64[], "maxdim" => Float64[], "dtau" => [dτ], "beta0" => [beta0])
 if beta0 == 0.0
     e, mag = energy(t_bpc, s, Jt, Jh, Jd, hz)
-    push!(res["betas"], 0.0); push!(res["bp_es"], real(e)); push!(res["bp_szs"], real(mag)); push!(res["delta_lc"], 0.0); push!(res["maxdim"], 1.0)
+    push!(res["betas"], 0.0); push!(res["bp_es"], real(e)); push!(res["bp_szs"], real(mag)); push!(res["delta_lc"], 0.0); push!(res["mag_lc"], real(mag)); push!(res["mag_bpl"], real(mag)); push!(res["maxdim"], 1.0)
 end
 outfile = joinpath(OUT, "Fresh_Chi$(chi)h$(hz)Beta$(beta0)to$(beta_target)_F$(PREC == Float64 ? 64 : 32)_2ndorder.npz")
 t0 = time()
@@ -46,6 +48,11 @@ for i in 1:nsteps
     if i % every == 0 || i == nsteps || done
         e, mag = energy(t_bpc, s, Jt, Jh, Jd, hz); Δ = get(ENV, "NOLC", "0") == "1" ? NaN : 0.5 * (real(loop_weight(t_bpc, s)) - 1)
         push!(res["betas"], β); push!(res["bp_es"], real(e)); push!(res["bp_szs"], real(mag)); push!(res["delta_lc"], Δ)
+        if LCMAG
+            mb, ml, _ = loop_corrected_mag(t_bpc, s); push!(res["mag_bpl"], mb); push!(res["mag_lc"], ml)
+        else
+            push!(res["mag_bpl"], NaN); push!(res["mag_lc"], NaN)
+        end
         push!(res["maxdim"], maxvirtualdim(t_bpc))
         i % (50 * every) == 0 && (println("beta=$β e=$(real(e)) m=$(real(mag)) Δ=$Δ D=$(maxvirtualdim(t_bpc)) elapsed=$(round((time()-t0)/3600; digits=2))h"); flush(stdout))
         (i % (100 * every) == 0 || i == nsteps || done) && npzwrite(outfile, res)
