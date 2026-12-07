@@ -36,8 +36,8 @@ G12 = np.array([two_exp(M[:, np.argmin(abs(hs - h))] - 0.5) for h in H12])
 up = (H12 >= 2.35); dn = (H12 <= 2.4)                       # where each branch is resolved
 
 C0, C12 = plt.get_cmap('rocket')(0.25), plt.get_cmap('rocket')(0.62)
-fig = plt.figure(figsize=(26, 6.0))
-G = fig.add_gridspec(1, 3, width_ratios=[0.9, 1.1, 1.3], wspace=0.24)
+fig = plt.figure(figsize=(19.5, 5.2))
+G = fig.add_gridspec(1, 3, width_ratios=[0.95, 1.1, 1.25], wspace=0.3)
 gA = G[0].subgridspec(1, 2, wspace=0.12); gB = G[1].subgridspec(1, 2, width_ratios=[1.6, 1], wspace=0.12)
 # ---------- A. gaps ----------
 g0 = gaps0((hs >= 0.1) & (hs <= 0.425))
@@ -48,7 +48,7 @@ a2.plot(H12[dn], G12[dn, 1], 's', ms=10, color=C12, mec='k', mew=1, label=r'$\do
 a2.plot(H12[up], G12[up, 0], 's', ms=10, color='white', mec=C12, mew=2, label=r'$\uparrow$ particles')
 a1.set(xlim=(0, 0.46), ylim=(0, 0.25), ylabel=r'$\Delta/J$'); a1.set_xticks([0, 0.2, 0.4])
 a2.set(xlim=(2.17, 2.53)); a2.set_xticks([2.2, 2.35, 2.5]); a2.set_xticklabels([r'$2.2$', '', r'$2.5$']); plt.setp(a2.get_yticklabels(), visible=False)
-a1.legend(loc='lower left', fontsize=fs - 5, handlelength=1.3, borderpad=0.3, labelspacing=0.2)
+a1.legend(loc='lower left', fontsize=fs - 7, handlelength=1.1, borderpad=0.25, labelspacing=0.15, handletextpad=0.4)
 eD = np.mean(G12[dn, 1] - H12[dn] / 2); eU = np.mean(G12[up, 0] + H12[up] / 2)      # intercepts at fixed slopes +-1/2
 xx = np.linspace(2.17, 2.53, 10)
 a2.plot(xx, eD + xx / 2, 'k--', lw=1.8, zorder=0); a2.plot(xx, eU - xx / 2, 'k--', lw=1.8, zorder=0)
@@ -67,7 +67,7 @@ def fresh(D, h, bt):
 c0 = fig.add_subplot(gB[0]); c1 = fig.add_subplot(gB[1], sharey=c0)
 for y in (0.5, 4 / 7, 1.0):
     for ax in (c0, c1): ax.axhline(y, color=GREY, ls='--', lw=1.5, zorder=0)
-for y, lab, va in ((0.5, r'$s = \frac{1}{2}$, BP', 'top'), (4 / 7, r'$\frac{4}{7}$, dimer model', 'bottom'), (1.0, r'$1$, triplets', 'bottom')):
+for y, lab, va in ((0.5, r'$\frac{1}{2}$, BP', 'top'), (4 / 7, r'$\frac{4}{7}$, dimer model', 'bottom'), (1.0, r'$1$, triplets', 'bottom')):
     c0.text(0.045, y + (0.012 if va == 'bottom' else -0.012), lab, fontsize=fs - 6, va=va, ha='left', color='dimgray')
 for B, c in zip((30, 40, 50), rocket(3, 0.2, 0.65)):
     i = np.argmin(abs(beta - B)); x0, s0, x1, s1 = [], [], [], []
@@ -91,16 +91,16 @@ c1.set_title(r'$m_z = \frac{1}{2}$', fontsize=fs - 2)
 c0.text(0.83, 1.13, 'Carrier Spin', transform=c0.transAxes, ha='center', va='bottom', fontsize=fs + 2); label(c0, 'B', x=-0.25, y=1.13)
 # ---------- C. entropy ----------
 ax = fig.add_subplot(G[2])
-for (h1, h2), lab in [((0, 0.425), r'$m_z = 0$'), ((1.8, 1.875), r'$\frac{1}{3}$'), ((2.2, 2.525), r'$\frac{1}{2}$')]:
-    ax.axvspan(h1, h2, color='whitesmoke', lw=0, zorder=0); ax.text((h1 + h2) / 2, 0.168, lab, ha='center', va='top', fontsize=fs - 4)
-for y, lab, dy, xl in [(S0_BETHE, r'$\lambda_{\rm B}/3$', -0.002, 1.4), (S0_LC1, r'$\lambda_{\rm B}/3 + W_6$', 0.002, 1.4), (np.log(2) / 6, r'$\frac{1}{6}\ln 2$', 0.002, 3.0)]:
-    ax.axhline(y, color=GREY, ls='--', lw=1.5, zorder=1); ax.text(xl, y + dy, lab, fontsize=fs - 6, ha='center', va='bottom' if dy > 0 else 'top', color='dimgray')
+for h1, h2 in [(0, 0.425), (1.8, 1.875), (2.2, 2.525)]: ax.axvspan(h1, h2, color='whitesmoke', lw=0, zorder=0)
+top = ax.secondary_xaxis('top'); top.set_xticks([0.21, 1.84, 2.36]); top.set_xticklabels([r'$m_z\!=\!0$', r'$\frac{1}{3}$', r'$\frac{1}{2}$'], fontsize=fs - 4); top.tick_params(length=0, pad=2)
+for y, lab, dy in [(S0_BETHE, r'$\lambda_{\rm B}/3$', -0.007), (S0_LC1, r'$\lambda_{\rm B}/3 + W_6$', 0.007), (np.log(2) / 6, r'$\frac{1}{6}\ln 2$', 0.0)]:
+    ax.axhline(y, color=GREY, ls='--', lw=1.5, zorder=1); ax.text(4.06, y + dy, lab, fontsize=fs - 5, ha='left', va='center', color='dimgray')
 ax.plot(hs, S[-1], color=CRIMSON, lw=2.6, label=r'BP, $D = 96$')
 for hh in ('0.0', '2.25'):
     r = load_run(128, hh, '200.0'); ax.plot(float(hh), r['s_lc'][-1], 'D', ms=11, color='white', mec='k', mew=1.8, zorder=5, label=r'Loop corr., $D = 128$' if hh == '0.0' else None)
 ax.set(xlim=(0, 4), ylim=(0, 0.175), xlabel=r'$h/J$', ylabel=r'$s$'); ax.set_xticks([0, 1, 2, 3, 4]); ax.set_yticks([0, 0.05, 0.1, 0.15])
 ax.legend(loc='upper right', bbox_to_anchor=(0.985, 0.985), fontsize=fs - 6, handlelength=1.3, borderpad=0.3)
-ax.set_title(r'Entropy Density, $T = 0.005J$', pad=34); label(ax, 'C', x=-0.13, y=1.13)
+ax.set_title(r'Entropy Density, $T = 0.005J$', pad=38); label(ax, 'C', x=-0.13, y=1.13)
 save(fig, 'Fig4_stab')
 print('m=0 gaps', np.round(g0[:, :2], 3).tolist())
 print('1/2: holes', dict(zip(H12[dn], np.round(G12[dn, 1], 3))), 'particles', dict(zip(H12[up], np.round(G12[up, 0], 3))))

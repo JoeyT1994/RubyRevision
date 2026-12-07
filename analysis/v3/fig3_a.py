@@ -29,12 +29,12 @@ def peakT(j, i):
     y = CV[i - 1:i + 2, j]; x = lT[i - 1:i + 2]; p = np.polyfit(x, y, 2); return np.exp(-p[1] / (2 * p[0]))
 T1 = np.exp(savgol_filter(np.log([peakT(j, np.argmax(np.where(T > 0.2, CV[:, j], -1))) for j in range(len(hs))]), 15, 2))
 
-fig = plt.figure(figsize=(26, 6.6))
-g = fig.add_gridspec(2, 4, height_ratios=[0.06, 1], hspace=0.08, wspace=0.28, width_ratios=[1.3, 1, 1, 1])
+fig = plt.figure(figsize=(19.5, 5.6))
+g = fig.add_gridspec(2, 4, height_ratios=[0.055, 1], hspace=0.09, wspace=0.36, width_ratios=[1.25, 1, 1, 1])
 def cbar(k, pc, ticks, labels, name, letter):
     cax = fig.add_subplot(g[0, k]); cb = fig.colorbar(pc, cax=cax, orientation='horizontal', ticks=ticks)
     cb.ax.set_xticklabels(labels); cb.ax.minorticks_off(); cax.xaxis.set_ticks_position('top'); cb.ax.tick_params(labelsize=fs - 3)
-    cax.set_title(name, pad=44); label(cax, letter, x=-0.16, y=2.2)
+    cax.set_title(name, pad=40); label(cax, letter, x=-0.22, y=2.6)
 def frame(ax):
     ax.set_yscale('log'); ax.set(xlim=(0, 4), ylim=(TLO, THI), xlabel=r'$h/J$'); ax.set_xticks([0, 1, 2, 3, 4])
 def domes(ax, **kw):
@@ -48,17 +48,16 @@ LC = 'white'
 domes(ax, color=LC, lw=2.5); ax.plot(hs, T1, color=LC, lw=2.5, ls='--')
 ax.text(2, 1.8, r'Paramagnet', fontsize=fs - 3, ha='center', va='center', color='k')
 ax.text(3.95, T1[-1] * 0.7, r'$T_1$', fontsize=fs - 2, ha='right', va='top', color=LC)
-lk = dict(arrowprops=dict(arrowstyle='-', color=LC, lw=1.4), fontsize=fs - 3, ha='left', va='center', color=LC)
-lk = dict(arrowprops=dict(arrowstyle='-', color=LC, lw=1.4), fontsize=fs - 3, ha='center', va='center', color=LC)
-ax.text(1.35, 0.17, 'Simplex Liquids', fontsize=fs - 2, ha='center', va='center', color=LC)
-for xy in ((0.25, 0.035), (1.84, 0.0062), (2.4, 0.035)):
-    ax.annotate('', xy=xy, xytext=(1.35, 0.135), **lk)
-sk = dict(fontsize=fs - 5, ha='center', va='bottom', color=LC)
-ax.text(0.3, 0.0055, r'$m_z = 0$', **sk); ax.text(2.36, 0.0055, r'$m_z = \frac{1}{2}$', **sk); ax.text(1.65, 0.0052, r'$\frac{1}{3}$', **sk)
+ax.text(1.3, 0.2, 'Simplex Liquids', fontsize=fs - 2, ha='center', va='center', color=LC)
+lk = dict(arrowprops=dict(arrowstyle='-', color=LC, lw=1.3, shrinkA=0, shrinkB=2), color=LC)
+for xy in ((0.33, 0.045), (1.84, 0.0064), (2.33, 0.045)):
+    ax.annotate('', xy=xy, xytext=(1.3, 0.15), **lk)
+sk = dict(fontsize=fs - 3, ha='center', va='center', color=LC)
+ax.text(0.5, 0.012, r'$m_z = 0$', fontsize=fs - 4, ha='left', va='center', color=LC); ax.text(2.36, 0.012, r'$\frac{1}{2}$', **sk); ax.text(1.63, 0.0063, r'$\frac{1}{3}$', **sk)
 frame(ax); ax.set_ylabel(r'Temperature $T/J$')
 
 # ---------- B. magnetization ----------
-ax = fig.add_subplot(g[1, 1]); cax = fig.add_subplot(g[0, 1]); cax.axis('off'); cax.set_title('Magnetization', pad=44); label(cax, 'B', x=-0.16, y=2.2)
+ax = fig.add_subplot(g[1, 1]); cax = fig.add_subplot(g[0, 1]); cax.axis('off'); cax.set_title('Magnetization', pad=40); label(cax, 'B', x=-0.22, y=2.6)
 gh = np.round(np.arange(0.01, 4.001, 0.01), 2)
 gm = np.array([-np.load(f'{ROOT}/GroundStateResults/Chi12hz{h}.npz')['bp_mag'] for h in gh]).real
 for y in (1 / 3, 0.5, 2 / 3): ax.axhline(y, color=GREY, lw=1.2, ls='--', zorder=0)
@@ -67,8 +66,8 @@ for t, c in zip(TS, rocket(3, 0.7, 0.15)): ax.plot(hs, M[np.argmin(abs(T - t))],
 ax.plot(gh, gm, color='k', ls=':', lw=2.2, label=r'$T = 0$')
 ax.set(xlim=(0, 4), ylim=(0, 1), xlabel=r'$h/J$', ylabel=r'$m_z$'); ax.set_xticks([0, 1, 2, 3, 4])
 ax.set_yticks([0, 1/3, 1/2, 2/3, 1]); ax.set_yticklabels([r'$0$', r'$\frac{1}{3}$', r'$\frac{1}{2}$', r'$\frac{2}{3}$', r'$1$'])
-ax.legend(loc='lower right', fontsize=fs - 4)
-ia = inset(ax, [0.1, 0.62, 0.45, 0.34])
+ax.legend(loc='lower right', fontsize=fs - 5, handlelength=1.3, borderpad=0.3, labelspacing=0.25)
+ia = inset(ax, [0.1, 0.6, 0.47, 0.36])
 for t, c in zip(TS, rocket(3, 0.7, 0.15)): ia.plot(hs, M[np.argmin(abs(T - t))], color=c, lw=2.2)
 ia.plot(gh, gm, color='k', ls=':', lw=2.0)
 for y in (1 / 3, 0.5): ia.axhline(y, color=GREY, lw=1.0, ls='--', zorder=0)
