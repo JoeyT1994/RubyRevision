@@ -59,7 +59,7 @@ def capsule(ax, p, q, w, **kw):
 def seg(ax, a, b, **kw): ax.plot([a[0], b[0]], [a[1], b[1]], solid_capstyle='round', **kw)
 
 fig = plt.figure(figsize=(9.5, 2.6))
-gs = fig.add_gridspec(1, 5, width_ratios=[1.5, 2.45, 1.85, 1.85, 1.15], wspace=0.36, left=0.005, right=0.995, top=0.885, bottom=0.16)
+gs = fig.add_gridspec(1, 5, width_ratios=[1.6, 2.7, 1.75, 1.75, 1.1], wspace=0.27, left=0.005, right=0.995, top=0.885, bottom=0.16)
 def letter(ax, s, dx=-0.02): fig.text(ax.get_position().x0 + dx, 0.96, r'\textbf{%s.}' % s, fontsize=11.5, ha='left', va='center')
 
 # ================= A: ruby lattice and two-site iTNS =================
@@ -133,7 +133,7 @@ def random_covering(pts, edges, nbr, rng, sweeps=40000):
     return {tuple(sorted((i, j))) for i, j in mate.items()}
 rng = np.random.default_rng(7)
 fig.text(xB, 0.96, r'\textbf{B.}', fontsize=11.5, ha='left', va='center')
-fig.text(xB + wB / 2, 0.925, r'Simplex liquid, $T \ll \Delta_s$', fontsize=10.5, ha='center', va='center')
+fig.text(xB + wB / 2, 0.925, r'Simplex liquid, $T \lesssim 10^{-2}J$', fontsize=10.5, ha='center', va='center')
 fig.text(xB + wB / 2, 0.81, r'$\rho(T) \simeq \frac{1}{|\mathcal{D}|}\sum_{d \in \mathcal{D}} |\psi_d\rangle\langle\psi_d|$', fontsize=10.5, ha='center', va='center')
 wwin = 0.235 * wB; hwin = wwin * 9.5 / 2.6; gap = (0.86 * wB - 3 * wwin) / 2; rows = (0.505, 0.265)
 for n in range(5):                                                            # three coverings on the first line, two on the second
