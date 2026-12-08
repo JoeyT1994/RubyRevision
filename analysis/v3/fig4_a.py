@@ -56,7 +56,7 @@ a2.legend(loc='upper left', fontsize=fs - 4, handlelength=1.3, borderpad=0.3, la
 a1.set_title(r'$m_z = 0$', fontsize=fs - 2)
 a2.set_title(r'$m_z = \frac{1}{2}$', fontsize=fs - 2)
 a1.set_xlabel(r'$h/J$', x=1.04)
-a1.text(1.06, 1.13, 'Activation Energy', transform=a1.transAxes, ha='center', va='bottom', fontsize=fs + 2); label(a1, 'A', x=-0.42, y=1.13)
+a1.text(1.06, 1.13, 'Magnetic Activation Energy', transform=a1.transAxes, ha='center', va='bottom', fontsize=fs + 2); label(a1, 'A', x=-0.42, y=1.13)
 # ---------- B, C: D = 128, BP and loop corrected ----------
 import os, glob
 from scipy.integrate import cumulative_trapezoid
