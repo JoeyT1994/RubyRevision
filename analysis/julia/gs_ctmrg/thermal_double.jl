@@ -5,6 +5,7 @@
 # usage: THERMAL_CELL=4x2 julia thermal_double.jl <state.npz> <χ1,χ2,...> [maxiter = 40]
 # Energies by impurities: ⟨H_tri⟩ with H_tri inserted between ket and bra of a triangle, and each bond as
 # Σ_α ⟨P^α_v P^α_w⟩, P^α = Σ_{i ∈ pair} S^α_i, with S^y S^y = −(iS^y)(iS^y) so that every tensor stays real.
+println(stderr, "[", Libc.strftime(time()), "] julia started, loading packages"); flush(stderr)
 include("thermal_ctm.jl")    # cell, classes, PAIRS, operators (its main block does not run when included)
 using TensorNetworkQuantumSimulator: TensorNetworkState
 
@@ -96,7 +97,9 @@ end
 if abspath(PROGRAM_FILE) == @__FILE__
     file, χs = ARGS[1], parse.(Int, split(ARGS[2], ","))
     maxiter = length(ARGS) >= 3 ? parse(Int, ARGS[3]) : 40
+    println(stderr, "[", Libc.strftime(time()), "] packages loaded, building the double-layer network"); flush(stderr)
     ψ, s, g, class, D = build_double(file)
+    println(stderr, "[", Libc.strftime(time()), "] network built (D = $D), running BP"); flush(stderr)
     tag = replace(basename(file), ".npz" => "")
     t = @elapsed Ebp = energy_per_spin(double_bp(ψ, s, g, class))
     @printf("%s double cell %s D = %d: E_BP = %.10f (%.1f s)\n", tag, CELLNAME, D, Ebp, t)

@@ -56,7 +56,7 @@ a2.legend(loc='upper left', fontsize=fs - 4, handlelength=1.3, borderpad=0.3, la
 a1.set_title(r'$m_z = 0$', fontsize=fs - 2)
 a2.set_title(r'$m_z = \frac{1}{2}$', fontsize=fs - 2)
 a1.set_xlabel(r'$h/J$', x=1.04)
-a1.text(1.06, 1.13, 'Gap', transform=a1.transAxes, ha='center', va='bottom', fontsize=fs + 2); label(a1, 'A', x=-0.42, y=1.13)
+a1.text(1.06, 1.13, 'Activation Energy', transform=a1.transAxes, ha='center', va='bottom', fontsize=fs + 2); label(a1, 'A', x=-0.42, y=1.13)
 # ---------- B, C: D = 128, BP and loop corrected ----------
 import os, glob
 from scipy.integrate import cumulative_trapezoid
@@ -110,11 +110,10 @@ fmt = lambda x: (lambda t: t if '.' in t else t + '.0')(('%.3f' % x).rstrip('0')
 HG0 = [fmt(x) for x in np.arange(0.05, 0.3501, 0.025)]; HG12 = [fmt(x) for x in np.arange(2.15, 2.3501, 0.025)]
 CS0, CS12 = carrier(HG0, 0.0), carrier(HG12, 0.5)
 c0 = fig.add_subplot(gB[0]); c1 = fig.add_subplot(gB[1], sharey=c0)
-for y in (0.5, 4 / 7):
+for y in (0.5,):
     for ax in (c0, c1): ax.axhline(y, color=GREY, ls='--', lw=1.5, zorder=0)
-for y, lab in ((4 / 7, r'$\frac{4}{7}$, dimer model'),):
+for y, lab in ():
     c0.text(0.066, y + 0.012, lab, fontsize=fs - 4, va='bottom', ha='left', color='dimgray')
-c1.text(2.33, 0.492, r'$\frac{1}{2}$, BP', fontsize=fs - 4, va='top', ha='right', color='dimgray')
 for ax, cs in ((c0, CS0), (c1, CS12)):
     if len(cs) == 0: continue
     ax.plot(cs[:, 0], cs[:, 1], 'o-', color=CRIMSON, ms=7, lw=2.4, mec='k', mew=0.8, label=r'BP, $D = 128$')
@@ -130,8 +129,8 @@ c0.text(0.83, 1.13, 'Carrier Spin', transform=c0.transAxes, ha='center', va='bot
 ax = fig.add_subplot(G[2])
 for h1, h2 in [(0, 0.425), (1.8, 1.875), (2.2, 2.525)]: ax.axvspan(h1, h2, color='whitesmoke', lw=0, zorder=0)
 top = ax.secondary_xaxis('top'); top.set_xticks([0.21, 1.84, 2.36]); top.set_xticklabels([r'$m_z\!=\!0$', r'$\frac{1}{3}$', r'$\frac{1}{2}$'], fontsize=fs - 4); top.tick_params(length=0, pad=2)
-for y, lab, dy in [(S0_BETHE, r'$\lambda_{\rm B}/3$', -0.007), (S0_LC1, r'$\lambda_{\rm B}/3 + W_6$', 0.007), (np.log(2) / 6, r'$\frac{1}{6}\ln 2$', 0.0)]:
-    ax.axhline(y, color=GREY, ls='--', lw=1.5, zorder=1); ax.text(4.06, y + dy, lab, fontsize=fs - 3, ha='left', va='center', color='dimgray')
+for y, lab, dy, ls in [(S0_BETHE, r'$\lambda_{\rm B}/3$', -0.004, '--'), (0.161533 / 3, r'$\lambda/3$', 0.004, ':'), (np.log(2) / 6, r'$\frac{1}{6}\ln 2$', 0.0, '--')]:
+    ax.axhline(y, color=GREY, ls=ls, lw=1.5, zorder=1); ax.text(4.06, y + dy, lab, fontsize=fs - 3, ha='left', va='center', color='dimgray')
 ent = []
 for hh in ['0.0'] + [fmt(x) for x in np.arange(0.1, 4.001, 0.1)] + ['1.83', '2.025', '2.25']:
     if hh in ('0.0', '2.025', '2.25'):

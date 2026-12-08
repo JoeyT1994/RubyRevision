@@ -10,4 +10,5 @@ set -uo pipefail
 cd /mnt/home/jtindall/Documents/Ruby/analysis/julia/gs_ctmrg
 export THERMAL_CELL=4x2
 T=/mnt/home/jtindall/ceph/Data/Ruby/Resubmission/gs_ctmrg/thermal
-/mnt/home/jtindall/.julia/juliaup/julia-1.12.7+0.x64.linux.gnu/bin/julia --startup-file=no --project=. -t 32 thermal_double.jl $T/h0.0Chi16Beta${BETA}.npz 32,64,96 40 > $T/logs/double_D16_b${BETA}_cluster.log 2>&1
+echo "[$(date)] job $SLURM_JOB_ID on $(hostname), beta = $BETA, chi = ${CHIS:-32,64,96}" > $T/logs/double_D16_b${BETA}_cluster.log
+/mnt/home/jtindall/.julia/juliaup/julia-1.12.7+0.x64.linux.gnu/bin/julia --startup-file=no --project=. -t 32 thermal_double.jl $T/h0.0Chi16Beta${BETA}.npz ${CHIS:-32,64,96} 40 >> $T/logs/double_D16_b${BETA}_cluster.log 2>&1
