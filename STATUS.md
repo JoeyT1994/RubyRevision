@@ -63,3 +63,10 @@ blue `\rev` colour with black. Data live on ceph: `/mnt/home/jtindall/ceph/Data/
   h = 0.125-0.3; m_z = 1/2: 0.52-0.58 for h = 2.225-2.3). The earlier "+0.02 (D = 64)" was noise.
 - Paper Fig. 3 is now the D = 128 version (B, C: BP and loop corrected; A: gaps at D = 96). Prose sweep done.
 - Still running: double-layer BP vs iCTMRG on D = 16 thermal states (jobs 7631588-90, ccq).
+
+## Update 2026-12-08: h = 1.83 continuation (job 7640693)
+- D = 128, beta 200 -> 400 (T = 0.0025J), 4.4 h on 1 H100. Output: ceph Resubmission/Fresh_Chi128h1.83Beta200.0to400.0_F32_2ndorder.npz.
+- Restart transient: e jumps +9e-5 at beta = 200.2 and relaxes by beta ~ 205; effect on entropy integral ~1e-4, negligible.
+- Entropy (BP / LC): T=0.005 0.0136/0.0202; 0.004 0.0098/0.0157; 0.0033 0.0063/0.0118; 0.0025 0.0050/0.0107. m_z within 2e-5 of 1/3.
+- Fits s0 + A exp(-beta Delta) drift with window: beta>=120: 0.0066/0.0122 (Delta 0.028); >=150: 0.0056/0.0112; >=200: 0.0044/0.0099 (Delta 0.013). No reliable extrapolation.
+- Paper wording softened: residual entropy at 1/3 "possible but not established".
