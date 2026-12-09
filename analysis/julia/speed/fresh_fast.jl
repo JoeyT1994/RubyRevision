@@ -1,0 +1,84 @@
+# Production two-site cooling for large D (e.g. 256): fresh.jl with the faster bond update of fast_lib.jl
+# (Float64 Gram factorization instead of QR, validated against an all-Float64 run: validate_fast64.log, ref64.log),
+# cuTENSOR contractions when available (USE_CT=1, stacked environment cutensor_env), and the loop weight measured only
+# where it is needed: s_LC = s_BP + Δ − β dΔ/dβ is local in β, so Δ is sampled densely only in windows around the
+# temperatures we report (β = 100, 200, ...) and sparsely elsewhere. If the loop weight does not fit in GPU memory it
+# is recorded as NaN and the run continues; states are saved at the window centres for an offline evaluation.
+# Checkpoints (overwritten) every CKPT_H hours so a chained job can resume.
+# usage: julia fresh_fast.jl <hz> <chi> <beta_target> <dtau> <wall_hours> [<checkpoint.jld2> <beta0>]
+const USE_CT = get(ENV, "USE_CT", "1") == "1"
+USE_CT && @eval using cuTENSOR
+include(joinpath(@__DIR__, "..", "ruby_fast.jl"))
+include(joinpath(@__DIR__, "fast_lib.jl"))
+const FAST = get(ENV, "FAST", "1") == "1"
+const OUT = get(ENV, "OUT", "/mnt/home/jtindall/ceph/Data/Ruby/Resubmission")
+const CKPT_H = parse(Float64, get(ENV, "CKPT_H", "3"))
+const WINDOWS = parse.(Float64, split(get(ENV, "LC_WINDOWS", "100 200 300 400 500")))
+const HALFW = parse(Float64, get(ENV, "LC_HALFWIDTH", "6"))
+println("cuTENSOR: ", Base.get_extension(ITensors.NDTensors, :NDTensorscuTENSORExt) !== nothing, "  fast update: ", FAST); flush(stdout)
+hz, chi, beta_target, dτ, wall = parse(Float64, ARGS[1]), parse(Int, ARGS[2]), parse(Float64, ARGS[3]), parse(Float64, ARGS[4]), parse(Float64, ARGS[5])
+v1, v2, vms = (1,1), (3,1), ((2,1), (2,2), (2,3))
+if length(ARGS) >= 7
+    t, s = load_state(ARGS[6]); beta0 = parse(Float64, ARGS[7])
+else
+    g = unit_cell(3); vs = collect(vertices(g))
+    s = Dictionary(vs, [v ∉ vms ? [Index(2, "S=1/2") for _ in 1:6] : Index[] for v in vs])
+    ts = Dictionary(vs, [v ∉ vms ? ITensors.delta(s[v][1], s[v][4]) * ITensors.delta(s[v][2], s[v][5]) * ITensors.delta(s[v][3], s[v][6]) : ITensor(1.0) for v in vs])
+    t = TensorNetworkState(TensorNetwork(ts, g)); TNQS_.insert_virtualinds!(t; bond_dimension = 1); beta0 = 0.0
+end
+t_bpc = BeliefPropagationCache(t); t_bpc = adapt(CuArray{Float32})(t_bpc); dtype = datatype(t_bpc)
+t_bpc = TNQS_.update(t_bpc); rescale!(t_bpc)
+Jt = Jd = Jh = 1.0
+V = Dict(v => adapt(dtype)(vertex_gate(s[v], Jt, hz, dτ)) for v in (v1, v2))
+B = [adapt(dtype)(f(s, Jt, Jh, Jd, 2*dτ)) for f in (se_nw_gate, sw_ne_gate, n_s_gate)]
+B3x2 = adapt(dtype)(n_s_gate(s, Jt, Jh, Jd, 4*dτ))
+kw = (; maxdim = chi, cutoff = 1e-12, normalize_tensors = false)
+ag! = FAST ? apply_gate_iTNS_fast! : apply_gate_iTNS!
+nsteps = round(Int, (beta_target - beta0) / (4dτ))
+res = Dict("betas" => Float64[], "bp_es" => Float64[], "bp_szs" => Float64[], "delta_lc" => Float64[], "maxdim" => Float64[], "dtau" => [dτ], "beta0" => [beta0])
+if beta0 == 0.0
+    e, mag = energy(t_bpc, s, Jt, Jh, Jd, hz)
+    push!(res["betas"], 0.0); push!(res["bp_es"], real(e)); push!(res["bp_szs"], real(mag)); push!(res["delta_lc"], 0.0); push!(res["maxdim"], 1.0)
+end
+tag = "Chi$(chi)h$(hz)Beta$(round(beta0; digits=2))to$(beta_target)_F32_2ndorder_fast"
+outfile = joinpath(OUT, "Fresh_$tag.npz")
+savestate(f) = (tsave = adapt(Vector{Float32})(t_bpc); JLD2.save(f, Dict("density_matrix" => network(tsave), "sinds" => s)))
+function lw()
+    try
+        return 0.5 * (real(loop_weight(t_bpc, s)) - 1)
+    catch err
+        println("loop weight failed: ", sprint(showerror, err)[1:min(end, 200)]); flush(stdout); CUDA.reclaim(); return NaN
+    end
+end
+t0 = time(); tck = time(); lastckpt = ""; saved_centres = Set{Float64}()
+for i in 1:nsteps
+    for v in (v1, v2); apply_gate_iTNS!(V[v], t_bpc, [v], dtype; kw...); end
+    for (gt, vm) in ((B[1], vms[1]), (B[2], vms[2]), (B3x2, vms[3]), (B[2], vms[2]), (B[1], vms[1]))
+        global t_bpc = ag!(gt, t_bpc, [v1, vm, v2], dtype; kw...)
+    end
+    for v in (v1, v2); apply_gate_iTNS!(V[v], t_bpc, [v], dtype; kw...); end
+    global t_bpc = bp_update(t_bpc); rescale!(t_bpc)
+    β = beta0 + 4*i*dτ
+    done = (time() - t0) / 3600 > wall
+    every = β < 10 ? 1 : 5
+    inwin = any(c -> abs(β - c) <= HALFW + 1e-9, WINDOWS)
+    if i % every == 0 || i == nsteps || done
+        e, mag = energy(t_bpc, s, Jt, Jh, Jd, hz)
+        Δ = (inwin || β < 2 || i % 250 == 0 || i == nsteps) ? lw() : NaN
+        push!(res["betas"], β); push!(res["bp_es"], real(e)); push!(res["bp_szs"], real(mag)); push!(res["delta_lc"], Δ); push!(res["maxdim"], maxvirtualdim(t_bpc))
+        (i % 50 == 0 || inwin) && (println("beta=$β e=$(real(e)) m=$(real(mag)) Δ=$Δ D=$(maxvirtualdim(t_bpc)) elapsed=$(round((time()-t0)/3600; digits=2))h"); flush(stdout))
+        (i % 100 == 0 || inwin || i == nsteps || done) && npzwrite(outfile, res)
+    end
+    for c in WINDOWS   # keep the state at each window centre
+        if abs(β - c) < 2dτ && c ∉ saved_centres
+            savestate(joinpath(OUT, "state_fast_h$(hz)Chi$(chi)Beta$(round(β; digits=2))_F32.jld2")); push!(saved_centres, c)
+            println("saved state at beta = $β"); flush(stdout)
+        end
+    end
+    if done || i == nsteps || (time() - tck) / 3600 > CKPT_H
+        f = joinpath(OUT, "ckpt_fast_h$(hz)Chi$(chi)Beta$(round(β; digits=2))_F32.jld2"); savestate(f)
+        lastckpt != "" && lastckpt != f && rm(lastckpt; force = true); global lastckpt = f; global tck = time()
+        println("checkpoint at beta = $β ($f)"); flush(stdout)
+    end
+    (done || i == nsteps) && break
+end
