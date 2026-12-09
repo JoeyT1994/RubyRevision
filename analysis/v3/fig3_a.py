@@ -46,14 +46,17 @@ pc = ax.pcolormesh(hs, T, np.clip(S, 0, None), cmap=rocket_cmap(10, 230), norm=P
 cbar(0, pc, [0, np.log(2) / 6, np.log(2)], [r'$0$', r'$\frac{1}{6}\ln 2$', r'$\ln 2$'], r'Phase Diagram, entropy $s$', 'A')
 LC = 'white'
 domes(ax, color=LC, lw=2.5); ax.plot(hs, T1, color=LC, lw=2.5, ls='--')
+for mp in PLATEAUS: ax.fill_between(*DOMES[mp], TLO, color=LC, alpha=0.2, lw=0)
 ax.text(2, 1.8, r'Paramagnet', fontsize=fs - 3, ha='center', va='center', color='k')
 ax.text(3.95, T1[-1] * 0.7, r'$T_1$', fontsize=fs - 2, ha='right', va='top', color=LC)
 ax.text(1.3, 0.2, 'Simplex Liquids', fontsize=fs - 2, ha='center', va='center', color=LC)
-lk = dict(arrowprops=dict(arrowstyle='-', color=LC, lw=1.3, shrinkA=0, shrinkB=2), color=LC)
-for xy in ((0.33, 0.045), (1.84, 0.0064), (2.33, 0.045)):
-    ax.annotate('', xy=xy, xytext=(1.3, 0.15), **lk)
-sk = dict(fontsize=fs - 3, ha='center', va='center', color=LC)
-ax.text(0.5, 0.012, r'$m_z = 0$', fontsize=fs - 4, ha='left', va='center', color=LC); ax.text(2.36, 0.012, r'$\frac{1}{2}$', **sk); ax.text(1.63, 0.0063, r'$\frac{1}{3}$', **sk)
+lk = dict(arrowprops=dict(arrowstyle='-|>', mutation_scale=16, color=LC, lw=1.5, shrinkA=6, shrinkB=1), color=LC)
+for xy in ((0.33, 0.045), (2.33, 0.045)):
+    ax.annotate('', xy=xy, xytext=(1.3, 0.2), **lk)
+pk = dict(fontsize=fs - 3, va='center', color=LC)
+ax.text(0.5, 0.0115, r'$m_z = 0$', ha='left', **pk)
+ax.text(2.6, 0.0115, r'$m_z = \frac{1}{2}$', ha='left', **pk)
+ax.annotate(r'$m_z = \frac{1}{3}$', xy=(1.8, 0.0062), xytext=(1.0, 0.0062), ha='center', arrowprops=dict(arrowstyle='-', color=LC, lw=1.2, shrinkA=14, shrinkB=1), **pk)
 frame(ax); ax.set_ylabel(r'Temperature $T/J$')
 
 # ---------- B. magnetization ----------
