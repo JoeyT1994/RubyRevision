@@ -175,12 +175,12 @@ ax.plot(T, r['s'][1:], color=CRIMSON, lw=1.6, label=r'BP'); ax.plot(T, r['s_lc']
 ax.set_xscale('log'); ax.set(xlim=(5e-3, 10), ylim=(0, 0.8), xlabel=r'Temperature $T/J$'); ax.set_yticks([0, 0.2, 0.4, 0.6]); ax.set_xticks([1e-2, 1e-1, 1, 10])
 ax.set_title('Entropy Density'); ax.legend(loc='lower right', handlelength=1.6, borderpad=0.35, fontsize=IF)
 ia = ax.inset_axes([0.06, 0.35, 0.56, 0.5]); Ds = np.array(sorted(runs))
-for y, c, ls, lab, va, dy in ((S0_EXACT, GREY, '--', r'$\lambda/3$', 'bottom', 0.0003), (S0_LC1, 'k', ':', r'$\lambda_{\rm B}/3 + W_6$', 'bottom', 0.0003),
-                              (S0_BETHE, CRIMSON, ':', r'$\lambda_{\rm B}/3$', 'top', -0.0004)):
-    ia.axhline(y, color=c, lw=1.0, ls=ls); ia.text(22, y + dy, lab, color=c, fontsize=IF, va=va, ha='left')
+for y, c, ls, lab, va, dy in ((S0_EXACT, GREY, '--', r'$\lambda/3$', 'bottom', 0.00008), (S0_LC1, 'k', ':', r'$\lambda_{\rm B}/3 + W_6$', 'bottom', 0.00008),
+                              (S0_BETHE, CRIMSON, ':', r'$\lambda_{\rm B}/3$', 'bottom', 0.00008)):
+    ia.axhline(y, color=c, lw=1.0, ls=ls); ia.text(22, y + dy, lab, color=c, fontsize=IF - 2.3, va=va, ha='left')
 ia.plot(Ds, [at(runs[D], 's', 0.01) for D in Ds], 'o-', color=CRIMSON, ms=3.6, lw=1.1, mec='k', mew=0.4)
 ia.plot(Ds, [at(runs[D], 's_lc', 0.01) for D in Ds], 's:', color='k', ms=3.4, lw=1.1)
-ia.set_xlim(16, 208); ia.set_ylim(0.0305, 0.0585); ia.set_xticks([64, 196])
+ia.set_xlim(16, 208); ia.set_ylim(0.0315, 0.0572); ia.set_xticks([64, 196])
 ia.set_yticks([]); ia.tick_params(labelsize=IF, length=2.5, width=0.8, pad=2); ia.set_xlabel(r'$D$', fontsize=IF, labelpad=-8.5)
 for sp in ia.spines.values(): sp.set_linewidth(1.0)
 letter(ax, 'C', dx=-0.03)
