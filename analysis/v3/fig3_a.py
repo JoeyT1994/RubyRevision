@@ -52,11 +52,11 @@ ax.text(3.95, T1[-1] * 0.7, r'$T_1$', fontsize=fs - 2, ha='right', va='top', col
 ax.text(1.3, 0.2, 'Simplex Liquids', fontsize=fs - 2, ha='center', va='center', color=LC)
 lk = dict(arrowprops=dict(arrowstyle='-|>', mutation_scale=16, color=LC, lw=1.5, shrinkA=6, shrinkB=1), color=LC)
 for xy in ((0.33, 0.045), (2.33, 0.045)):
-    ax.annotate('', xy=xy, xytext=(1.3, 0.2), **lk)
+    ax.annotate('', xy=xy, xytext=(1.3, 0.155), **lk)
 pk = dict(fontsize=fs - 3, va='center', color=LC)
 ax.text(0.5, 0.0115, r'$m_z = 0$', ha='left', **pk)
 ax.text(2.6, 0.0115, r'$m_z = \frac{1}{2}$', ha='left', **pk)
-ax.annotate(r'$m_z = \frac{1}{3}$', xy=(1.8, 0.0062), xytext=(1.0, 0.0062), ha='center', arrowprops=dict(arrowstyle='-', color=LC, lw=1.2, shrinkA=14, shrinkB=1), **pk)
+ax.annotate(r'$m_z = \frac{1}{3}$', xy=(1.8, 0.0062), xytext=(1.0, 0.0062), ha='center', arrowprops=dict(arrowstyle='-|>', mutation_scale=12, color=LC, lw=1.2, shrinkA=4, shrinkB=2), **pk)
 frame(ax); ax.set_ylabel(r'Temperature $T/J$')
 
 # ---------- B. magnetization ----------
