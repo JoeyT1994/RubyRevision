@@ -70,3 +70,6 @@ blue `\rev` colour with black. Data live on ceph: `/mnt/home/jtindall/ceph/Data/
 - Entropy (BP / LC): T=0.005 0.0136/0.0202; 0.004 0.0098/0.0157; 0.0033 0.0063/0.0118; 0.0025 0.0050/0.0107. m_z within 2e-5 of 1/3.
 - Fits s0 + A exp(-beta Delta) drift with window: beta>=120: 0.0066/0.0122 (Delta 0.028); >=150: 0.0056/0.0112; >=200: 0.0044/0.0099 (Delta 0.013). No reliable extrapolation.
 - Paper wording softened: residual entropy at 1/3 "possible but not established".
+
+## 2026-12-09: double-layer CTMRG check dropped
+- User decision: no further double-layer CTMRG thermal check (jobs 7631588-90 had timed out with empty logs). Instrumented scripts in analysis/julia/gs_ctmrg/ are kept but not run. Paper does not rely on it.
