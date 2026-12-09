@@ -168,7 +168,7 @@ IF = 8.8                      # one size for all inset and legend text
 # ================= C: entropy density =================
 def at(r, key, T):
     ok = np.isfinite(r[key]); return r[key][ok][np.argmin(abs(r['betas'][ok] - 1 / T))]
-runs = {96: load_run(96, '0.0', '200.0'), 128: load_run(128, '0.0', '200.0'), 144: load_run(144, '0.0', '100.0'), 196: load_196('0.0')}
+runs = {64: load_run(64, '0.0', '200.0'), 96: load_run(96, '0.0', '200.0'), 128: load_run(128, '0.0', '200.0'), 144: load_run(144, '0.0', '100.0'), 196: load_196('0.0')}
 ax = fig.add_subplot(gs[2]); r = runs[128]; T = 1 / r['betas'][1:]
 ax.axhline(np.log(2), color=GREY, lw=1.3, ls='--'); ax.text(8, np.log(2) + 0.012, r'$\ln 2$', ha='right', va='bottom', fontsize=9)
 ax.plot(T, r['s'][1:], color=CRIMSON, lw=1.6, label=r'BP'); ax.plot(T, r['s_lc'][1:], color='k', lw=1.5, ls=':', label='Loop corr.')
@@ -177,11 +177,11 @@ ax.set_title('Entropy Density'); ax.legend(loc='lower right', handlelength=1.6, 
 ia = ax.inset_axes([0.06, 0.35, 0.56, 0.5]); Ds = np.array(sorted(runs))
 for y, c, ls, lab, va, dy in ((S0_EXACT, GREY, '--', r'$\lambda/3$', 'bottom', 0.0003), (S0_LC1, 'k', ':', r'$\lambda_{\rm B}/3 + W_6$', 'bottom', 0.0003),
                               (S0_BETHE, CRIMSON, ':', r'$\lambda_{\rm B}/3$', 'top', -0.0004)):
-    ia.axhline(y, color=c, lw=1.0, ls=ls); ia.text(0.0003, y + dy, lab, color=c, fontsize=IF, va=va, ha='left')
-ia.plot(1 / Ds, [at(runs[D], 's', 0.01) for D in Ds], 'o-', color=CRIMSON, ms=3.6, lw=1.1, mec='k', mew=0.4)
-ia.plot(1 / Ds, [at(runs[D], 's_lc', 0.01) for D in Ds], 's:', color='k', ms=3.4, lw=1.1)
-ia.set_xlim(0, 0.0114); ia.set_ylim(0.0398, 0.0582); ia.set_xticks([0, 1 / 96]); ia.set_xticklabels([r'$0$', r'$1/96$'])
-ia.set_yticks([]); ia.tick_params(labelsize=IF, length=2.5, width=0.8, pad=2); ia.set_xlabel(r'$1/D$', fontsize=IF, labelpad=-8.5)
+    ia.axhline(y, color=c, lw=1.0, ls=ls); ia.text(22, y + dy, lab, color=c, fontsize=IF, va=va, ha='left')
+ia.plot(Ds, [at(runs[D], 's', 0.01) for D in Ds], 'o-', color=CRIMSON, ms=3.6, lw=1.1, mec='k', mew=0.4)
+ia.plot(Ds, [at(runs[D], 's_lc', 0.01) for D in Ds], 's:', color='k', ms=3.4, lw=1.1)
+ia.set_xlim(16, 208); ia.set_ylim(0.0305, 0.0585); ia.set_xticks([64, 196])
+ia.set_yticks([]); ia.tick_params(labelsize=IF, length=2.5, width=0.8, pad=2); ia.set_xlabel(r'$D$', fontsize=IF, labelpad=-8.5)
 for sp in ia.spines.values(): sp.set_linewidth(1.0)
 letter(ax, 'C', dx=-0.03)
 
