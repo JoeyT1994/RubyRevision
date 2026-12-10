@@ -1,5 +1,5 @@
-# Production two-site cooling for large D (e.g. 256): fresh.jl with the faster bond update of fast_lib.jl
-# (Float64 Gram factorization instead of QR, validated against an all-Float64 run: validate_fast64.log, ref64.log),
+# Production two-site cooling for large D (e.g. 256): fresh.jl with the QR of the bond update replaced by Float32
+# shifted CholeskyQR3 (cholqr.jl; GEMMs + triangular solves, no Float64; validated against an all-Float64 run in validate_cq.log),
 # cuTENSOR contractions when available (USE_CT=1, stacked environment cutensor_env), and the loop weight measured only
 # where it is needed: s_LC = s_BP + Δ − β dΔ/dβ is local in β, so Δ is sampled densely only in windows around the
 # temperatures we report (β = 100, 200, ...) and sparsely elsewhere. If the loop weight does not fit in GPU memory it
@@ -10,7 +10,8 @@ const USE_CT = get(ENV, "USE_CT", "1") == "1"
 USE_CT && @eval using cuTENSOR
 include(joinpath(@__DIR__, "..", "ruby_fast.jl"))
 include(joinpath(@__DIR__, "fast_lib.jl"))
-const FAST = get(ENV, "FAST", "1") == "1"
+include(joinpath(@__DIR__, "cholqr.jl"))
+const FAST = get(ENV, "FAST", "cq")   # "cq": Float32 CholeskyQR3 (validate_cq.log), "1": Float64 Gram, "0": standard QR
 const OUT = get(ENV, "OUT", "/mnt/home/jtindall/ceph/Data/Ruby/Resubmission")
 const CKPT_H = parse(Float64, get(ENV, "CKPT_H", "3"))
 const WINDOWS = parse.(Float64, split(get(ENV, "LC_WINDOWS", "100 200 300 400 500")))
@@ -33,7 +34,7 @@ V = Dict(v => adapt(dtype)(vertex_gate(s[v], Jt, hz, dτ)) for v in (v1, v2))
 B = [adapt(dtype)(f(s, Jt, Jh, Jd, 2*dτ)) for f in (se_nw_gate, sw_ne_gate, n_s_gate)]
 B3x2 = adapt(dtype)(n_s_gate(s, Jt, Jh, Jd, 4*dτ))
 kw = (; maxdim = chi, cutoff = 1e-12, normalize_tensors = false)
-ag! = FAST ? apply_gate_iTNS_fast! : apply_gate_iTNS!
+ag! = FAST == "cq" ? apply_gate_iTNS_cq! : FAST == "1" ? apply_gate_iTNS_fast! : apply_gate_iTNS!
 nsteps = round(Int, (beta_target - beta0) / (4dτ))
 res = Dict("betas" => Float64[], "bp_es" => Float64[], "bp_szs" => Float64[], "delta_lc" => Float64[], "maxdim" => Float64[], "dtau" => [dτ], "beta0" => [beta0])
 if beta0 == 0.0

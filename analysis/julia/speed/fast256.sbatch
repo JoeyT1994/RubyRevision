@@ -14,7 +14,7 @@ D=/mnt/home/jtindall/ceph/Data/Ruby/Resubmission
 nvidia-smi --query-gpu=name,memory.total --format=csv
 J=/mnt/home/jtindall/.julia/juliaup/julia-1.12.7+0.x64.linux.gnu/bin/julia
 P=/mnt/home/jtindall/.julia/dev/TensorNetworkQuantumSimulatorResearch
-export JULIA_NUM_THREADS=8 JULIA_LOAD_PATH="@:$PWD/cutensor_env:@stdlib" USE_CT=1 FAST=1
+export JULIA_NUM_THREADS=8 JULIA_LOAD_PATH="@:$PWD/cutensor_env:@stdlib" USE_CT=1 FAST=cq
 c=$(ls -t $D/ckpt_fast_h${HZ}Chi256Beta*_F32.jld2 2>/dev/null | head -1)
 if [ -n "$c" ]; then
   b=$(basename "$c" | sed -E 's/.*Beta([0-9.]+)_F32.*/\1/; s/\.$//'); echo "resuming from $c at beta = $b"
