@@ -11,11 +11,15 @@ USE_CT && @eval using cuTENSOR
 include(joinpath(@__DIR__, "..", "ruby_fast.jl"))
 include(joinpath(@__DIR__, "fast_lib.jl"))
 include(joinpath(@__DIR__, "cholqr.jl"))
+include(joinpath(@__DIR__, "lw_lean.jl"))
 const FAST = get(ENV, "FAST", "cq")   # "cq": Float32 CholeskyQR3 (validate_cq.log), "1": Float64 Gram, "0": standard QR
 const OUT = get(ENV, "OUT", "/mnt/home/jtindall/ceph/Data/Ruby/Resubmission")
 const CKPT_H = parse(Float64, get(ENV, "CKPT_H", "3"))
 const WINDOWS = parse.(Float64, split(get(ENV, "LC_WINDOWS", "100 200 300 400 500")))
 const HALFW = parse(Float64, get(ENV, "LC_HALFWIDTH", "6"))
+const LW_EVERY = parse(Int, get(ENV, "LW_EVERY", "5"))       # loop weight every LW_EVERY steps inside a window
+const LW_LEAN = get(ENV, "LW_LEAN", "1") == "1"              # lw_lean.jl (fits D = 256 on an H100); "0": loop_weight
+const BP0_BLOCKS = parse(Int, get(ENV, "BP0_BLOCKS", "0"))   # extra BP blocks (5 iterations each) when no messages are restored
 println("cuTENSOR: ", Base.get_extension(ITensors.NDTensors, :NDTensorscuTENSORExt) !== nothing, "  fast update: ", FAST); flush(stdout)
 hz, chi, beta_target, dτ, wall = parse(Float64, ARGS[1]), parse(Int, ARGS[2]), parse(Float64, ARGS[3]), parse(Float64, ARGS[4]), parse(Float64, ARGS[5])
 v1, v2, vms = (1,1), (3,1), ((2,1), (2,2), (2,3))
@@ -36,6 +40,11 @@ if haskey(msgs, "msg_edges")
     println("restored $(length(msgs["msg_edges"])) BP messages from the checkpoint"); flush(stdout)
 else
     t_bpc = TNQS_.update(t_bpc); rescale!(t_bpc)
+    for b in 1:BP0_BLOCKS
+        global t_bpc, d = TNQS_._update(t_bpc; maxiter = 5, tolerance = 1e-9); rescale!(t_bpc)
+        println("BP block $b: ", d); flush(stdout)
+        abs(d[end]) < 1e-9 && break
+    end
 end
 msgs = nothing
 Jt = Jd = Jh = 1.0
@@ -58,7 +67,7 @@ function savestate(f)
 end
 function lw()
     try
-        return 0.5 * (real(loop_weight(t_bpc, s)) - 1)
+        return 0.5 * (real((LW_LEAN ? loop_weight_lean : loop_weight)(t_bpc, s)) - 1)
     catch err
         println("loop weight failed: ", sprint(showerror, err)[1:min(end, 200)]); flush(stdout); CUDA.reclaim(); return NaN
     end
@@ -77,7 +86,7 @@ for i in 1:nsteps
     inwin = any(c -> abs(β - c) <= HALFW + 1e-9, WINDOWS)
     if i % every == 0 || i == nsteps || done
         e, mag = energy(t_bpc, s, Jt, Jh, Jd, hz)
-        Δ = (inwin || β < 2 || i % 250 == 0 || i == nsteps) ? lw() : NaN
+        Δ = ((inwin && i % LW_EVERY == 0) || β < 2 || i % 250 == 0 || i == nsteps) ? lw() : NaN
         push!(res["betas"], β); push!(res["bp_es"], real(e)); push!(res["bp_szs"], real(mag)); push!(res["delta_lc"], Δ); push!(res["maxdim"], maxvirtualdim(t_bpc))
         (i % 50 == 0 || inwin) && (println("beta=$β e=$(real(e)) m=$(real(mag)) Δ=$Δ D=$(maxvirtualdim(t_bpc)) elapsed=$(round((time()-t0)/3600; digits=2))h"); flush(stdout))
         (i % 100 == 0 || inwin || i == nsteps || done) && npzwrite(outfile, res)
