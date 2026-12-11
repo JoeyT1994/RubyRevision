@@ -28,7 +28,16 @@ else
     t = TensorNetworkState(TensorNetwork(ts, g)); TNQS_.insert_virtualinds!(t; bond_dimension = 1); beta0 = 0.0
 end
 t_bpc = BeliefPropagationCache(t); t_bpc = adapt(CuArray{Float32})(t_bpc); dtype = datatype(t_bpc)
-t_bpc = TNQS_.update(t_bpc); rescale!(t_bpc)
+# Restore the BP messages saved with the checkpoint: a fresh BP solve converges very slowly to them, and restarting with
+# re-solved messages perturbs the state (energy +2e-4 at β = 42, D = 256, relaxing over Δβ ≈ 10). Old checkpoints have none.
+msgs = length(ARGS) >= 7 ? JLD2.load(ARGS[6]) : Dict()
+if haskey(msgs, "msg_edges")
+    for (e, m) in zip(msgs["msg_edges"], msgs["msg_tensors"]); setmessage!(t_bpc, e, adapt(dtype)(m)); end
+    println("restored $(length(msgs["msg_edges"])) BP messages from the checkpoint"); flush(stdout)
+else
+    t_bpc = TNQS_.update(t_bpc); rescale!(t_bpc)
+end
+msgs = nothing
 Jt = Jd = Jh = 1.0
 V = Dict(v => adapt(dtype)(vertex_gate(s[v], Jt, hz, dτ)) for v in (v1, v2))
 B = [adapt(dtype)(f(s, Jt, Jh, Jd, 2*dτ)) for f in (se_nw_gate, sw_ne_gate, n_s_gate)]
@@ -43,7 +52,10 @@ if beta0 == 0.0
 end
 tag = "Chi$(chi)h$(hz)Beta$(round(beta0; digits=2))to$(beta_target)_F32_2ndorder_fast"
 outfile = joinpath(OUT, "Fresh_$tag.npz")
-savestate(f) = (tsave = adapt(Vector{Float32})(t_bpc); JLD2.save(f, Dict("density_matrix" => network(tsave), "sinds" => s)))
+function savestate(f)
+    tsave = adapt(Vector{Float32})(t_bpc); M = messages(tsave); es = collect(keys(M))
+    JLD2.save(f, Dict("density_matrix" => network(tsave), "sinds" => s, "msg_edges" => es, "msg_tensors" => [M[e] for e in es]))
+end
 function lw()
     try
         return 0.5 * (real(loop_weight(t_bpc, s)) - 1)

@@ -25,10 +25,10 @@ diagind_gpu(G) = (1:size(G, 1)) .+ (0:size(G, 1)-1) .* size(G, 1)
 triu(G) = (n = size(G, 1); G .* (CuArray(1:n)' .>= CuArray(1:n)))
 
 """Q, R of the matrix ψ with rows = all indices except `cinds`, columns = `cinds` (like ITensors.qr(ψ, rowinds))."""
-function cholqr3(ψ::ITensor, cinds)
+function cholqr3(ψ::ITensor, cinds; inplace = false)   # inplace: ψ is a temporary whose storage may be overwritten
     rinds = uniqueinds(ψ, cinds)
     m, n = prod(dim.(rinds)), prod(dim.(cinds))
-    X = reshape(copy(ITensors.array(ψ, rinds..., cinds...)), m, n)
+    A = ITensors.array(ψ, rinds..., cinds...); X = reshape(inplace ? A : copy(A), m, n); A = nothing
     T = eltype(X); G = similar(X, n, n)
     R1 = _cholpass!(G, X, 1.0)
     R2 = _cholpass!(G, X, 0.1)
@@ -40,7 +40,23 @@ function cholqr3(ψ::ITensor, cinds)
     return Q, Rt
 end
 
+# GPU memory of a temporary ITensor is released at once (never call on a tensor that is still referenced elsewhere).
+_free!(t::ITensor) = (d = ITensors.NDTensors.data(ITensors.NDTensors.storage(t)); d isa CuArray && CUDA.unsafe_free!(d); nothing)
+_sameptr(a, b) = pointer(ITensors.NDTensors.data(ITensors.NDTensors.storage(a))) == pointer(b)
+
+"""ψ * m₁ * m₂ * ..., freeing intermediates; ψ itself is freed only if `freefirst`."""
+function _absorb(ψ, ms; freefirst = false)
+    x = ψ
+    for (k, m) in enumerate(ms)
+        y = x * m
+        (k > 1 || freefirst) && _free!(x)
+        x = y
+    end
+    return x
+end
+
 # The bond update of simple_update_iTNS (ruby_functions.jl) with the two QRs replaced by cholqr3; everything else identical.
+# Temporaries are freed explicitly so that D = 256 fits a 48 GB card.
 function simple_update_iTNS_cq(o::ITensor, ψ::TensorNetworkState, v⃗, dtype; envs, normalize_tensors = true, apply_kwargs...)
     length(v⃗) == 1 && return simple_update_iTNS(o, ψ, v⃗, dtype; envs, normalize_tensors, apply_kwargs...)
     ψ1, ψ2 = ψ[v⃗[1]], replaceind(ψ[v⃗[3]], commonind(ψ[v⃗[3]], ψ[v⃗[2]]), commonind(ψ[v⃗[2]], ψ[v⃗[1]]))
@@ -49,20 +65,27 @@ function simple_update_iTNS_cq(o::ITensor, ψ::TensorNetworkState, v⃗, dtype; 
     old_cind_dim = dim(commonind(ψ1, ψ2))
     si1 = pseudo_sqrt_inv_sqrt.(envs_v1); si2 = pseudo_sqrt_inv_sqrt.(envs_v2)
     sv1 = commoninds(ψ1, o); sv2 = commoninds(ψ2, o); cind = commonind(ψ1, ψ2)
-    for m in first.(si1); ψ1 = ψ1 * m; end
-    for m in first.(si2); ψ2 = ψ2 * m; end
-    Q1, R1 = cholqr3(ψ1, [sv1..., cind]); ψ1 = nothing
-    Q2, R2 = cholqr3(ψ2, [sv2..., cind]); ψ2 = nothing
+    function qside(ψi, si, svi)
+        X = _absorb(ψi, first.(si))                       # never frees the network tensor ψi
+        @assert !isempty(si)
+        Q, R = cholqr3(X, [svi..., cind]; inplace = true)
+        _sameptr(X, ITensors.NDTensors.data(ITensors.NDTensors.storage(Q))) || _free!(X)
+        return Q, R
+    end
+    Q1, R1 = qside(ψ1, si1, sv1)
+    Q2, R2 = qside(ψ2, si2, sv2)
     r1 = commoninds(Q1, R1)
     oR = ITensors.apply(o, R1 * R2)
     singular_values! = Ref(ITensor())
     R1n, R2n, spec = factorize_svd(oR, unioninds(r1, sv1); ortho = "none", singular_values!, apply_kwargs...)
     err = spec.truncerr; s_values = singular_values![]
-    for m in last.(si1); Q1 = Q1 * dag(m); end
-    for m in last.(si2); Q2 = Q2 * dag(m); end
+    A1 = _absorb(Q1, dag.(last.(si1)); freefirst = true)
+    A1n = A1 * R1n; _free!(A1)
+    A2 = _absorb(Q2, dag.(last.(si2)); freefirst = true)
     ncind = commonind(R1n, R2n); new_cind = Index(dim(ncind), "Link")
+    A2n = A2 * R2n; _free!(A2)
     middle_tensor = adapt(dtype)(ITensors.denseblocks(ITensors.delta(ncind, new_cind)))
-    updated_tensors = [Q1 * R1n, middle_tensor, ITensors.replaceind(Q2 * R2n, ncind, new_cind)]
+    updated_tensors = [A1n, middle_tensor, ITensors.replaceind(A2n, ncind, new_cind)]
     if normalize_tensors
         s_values = normalize(s_values)
         updated_tensors = ITensor[t / norm(t) for t in updated_tensors]
@@ -83,5 +106,6 @@ function apply_gate_iTNS_cq!(gate, ψ_bpc::BeliefPropagationCache, v⃗, dtype; 
     ind3 = commonind(updated_tensors[2], last(updated_tensors))
     s_values = replaceinds(s_values, [ind2, ind2'], [ind3, ind3'])
     setmessage!(ψ_bpc, e2, dag(s_values)); setmessage!(ψ_bpc, reverse(e2), s_values)
+    updated_tensors = nothing; GC.gc(true)     # return the large temporaries to the pool before the next gate (D = 256 on 48 GB)
     return ψ_bpc
 end
