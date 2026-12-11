@@ -8,7 +8,7 @@ for it in 1:parse(Int, get(ENV, "NBP", "20"))
     println("BP block $it: ", d); flush(stdout)
 end
 CUDA.reclaim(); println("mem before: ", CUDA.used_memory() / 2^30, " GiB")
-for f in (loop_weight_lean,)
+for f in (loop_weight_lean, loop_weight_lean)
     GC.gc(true); CUDA.reclaim()
     tt = @elapsed w = f(t_bpc, s)
     println("lean: ", w, "  ", tt, " s"); flush(stdout)

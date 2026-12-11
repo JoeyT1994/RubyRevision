@@ -1,7 +1,7 @@
 # Memory-lean loop weight: the same single-hexagon weight as loop_weight in ruby_functions.jl, but the three
 # double-layer arms A_k (D^4 each, 17 GB at D = 256 in Float32) are built one half at a time, the bond-vertex deltas
 # are applied as index renamings instead of contractions, and every intermediate is freed as soon as it is used.
-# Peak GPU memory is about 3 D^4 words plus the network, instead of the ~6-7 D^4 of loop_weight (out of memory at D = 256).
+# Peak GPU memory is about 2 D^4 words (+ 2 D^4/nb) plus the network, instead of the ~6-7 D^4 of loop_weight.
 const LW_ARMS = (((2,1), (2,3) => (1,1), (2,2) => (3,1)),
                  ((2,2), (2,1) => (1,1), (2,3) => (3,1)),
                  ((2,3), (2,2) => (1,1), (2,1) => (3,1)))
@@ -27,33 +27,55 @@ function _rename(A, ρ; skip = nothing)
     return A
 end
 
-# left half of arm k: v1 with its message, times the bond vertex (double layer); right half: v2 with its message
+# left half of arm k: v1 with its message and the bond vertex absorbed into it before the double layer is formed
+# (so no extra D^4 intermediate); right half: v2 with its message
 function _left(ρ_bpc, vm, e1)
-    ρ = network(ρ_bpc)
-    E1 = _half(ρ, (1,1), message(ρ_bpc, NamedEdge(e1)))
-    w = ρ[vm]; X = E1 * w; _freeit!(E1)
-    Y = X * dag(prime(w)); _freeit!(X)
-    return _rename(Y, ρ; skip = vm)
+    ρ = network(ρ_bpc); si = siteinds(ρ, (1,1))
+    t = ρ[(1,1)] * ρ[vm]
+    X = t * message(ρ_bpc, NamedEdge(e1))
+    E = X * replaceinds(dag(prime(t)), prime.(si), si)
+    _freeit!(X); _freeit!(t)
+    return _rename(E, ρ; skip = vm)
 end
 _right(ρ_bpc, vm, e2) = _rename(_half(network(ρ_bpc), (3,1), message(ρ_bpc, NamedEdge(e2))), network(ρ_bpc); skip = vm)
 
-"""Tr(A1 A2 A3) as a chain of the six halves, P <- P * half, so at most three D^4 tensors are alive at once
-(about 51 GB at D = 256 in Float32, plus the network)."""
-function loop_weight_lean(ρ_bpc, s)
-    P = nothing
-    for (k, (vm, e1, e2)) in enumerate(LW_ARMS)
-        L = _left(ρ_bpc, vm, e1)
-        if P === nothing
-            P = L
-        else
-            Q = P * L; _freeit!(P); _freeit!(L); P = Q
+# open index of the first left half (v1's bond to (2,2)), after the bond-vertex renaming
+function _open_index(ρ)
+    i = virtualind(ρ, NamedEdge((2,2) => (1,1)))
+    x, y = inds(ρ[(2,2)])
+    return i == y ? x : i
+end
+
+"""Tr(A1 A2 A3) as a chain of the six halves, P <- P * half. The ring is cut open at v1's (2,2) bond and the
+unprimed copy of that index is split into `nb` blocks, so the running product holds D^4/nb words; at most
+one full half (D^4) plus two blocks are alive at once. The halves are rebuilt for each block."""
+function loop_weight_lean(ρ_bpc, s; nb = parse(Int, get(ENV, "LW_NB", "2")))
+    GC.gc(true); CUDA.reclaim()
+    ρ = network(ρ_bpc); dtype = datatype(ρ_bpc)
+    a = _open_index(ρ); D = dim(a); bs = cld(D, nb)
+    out = 0.0
+    for b in 1:nb
+        r = ((b - 1) * bs + 1):min(b * bs, D)
+        ab = Index(length(r), "blk")
+        pr = zeros(Float32, D, length(r)); for (k, j) in enumerate(r); pr[j, k] = 1; end
+        Pr = adapt(dtype)(ITensor(pr, a, ab))
+        P = nothing
+        for (k, (vm, e1, e2)) in enumerate(LW_ARMS)
+            L = _left(ρ_bpc, vm, e1)
+            if P === nothing
+                P = L * Pr; _freeit!(L)
+            else
+                Q = P * L; _freeit!(P); _freeit!(L); P = Q
+            end
+            R = _right(ρ_bpc, vm, e2)
+            if k < length(LW_ARMS)
+                Q = P * R; _freeit!(P); _freeit!(R); P = Q
+            else
+                Rb = R * Pr; _freeit!(R)
+                out += (P * Rb)[]; _freeit!(P); _freeit!(Rb)
+            end
         end
-        R = _right(ρ_bpc, vm, e2)
-        if k < length(LW_ARMS)
-            Q = P * R; _freeit!(P); _freeit!(R); P = Q
-        else
-            out = (P * R)[]; _freeit!(P); _freeit!(R)
-            return out
-        end
+        GC.gc(true); CUDA.reclaim()
     end
+    return out
 end
