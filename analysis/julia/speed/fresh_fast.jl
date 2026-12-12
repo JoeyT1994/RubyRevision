@@ -69,7 +69,7 @@ function lw()
     try
         return 0.5 * (real((LW_LEAN ? loop_weight_lean : loop_weight)(t_bpc, s)) - 1)
     catch err
-        println("loop weight failed: ", sprint(showerror, err)[1:min(end, 200)]); flush(stdout); CUDA.reclaim(); return NaN
+        println("loop weight failed: ", get(ENV, "LW_DEBUG", "0") == "1" ? sprint(showerror, err, catch_backtrace())[1:min(end, 6000)] : sprint(showerror, err)[1:min(end, 200)]); flush(stdout); CUDA.reclaim(); return NaN
     end
 end
 t0 = time(); tck = time(); lastckpt = ""; saved_centres = Set{Float64}()

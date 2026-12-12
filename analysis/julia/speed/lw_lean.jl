@@ -49,7 +49,17 @@ end
 """Tr(A1 A2 A3) as a chain of the six halves, P <- P * half. The ring is cut open at v1's (2,2) bond and the
 unprimed copy of that index is split into `nb` blocks, so the running product holds D^4/nb words; at most
 one full half (D^4) plus two blocks are alive at once. The halves are rebuilt for each block."""
-function loop_weight_lean(ρ_bpc, s; nb = parse(Int, get(ENV, "LW_NB", "2")))
+function loop_weight_lean(ρ_bpc, s; kw...)
+    ws = get(ENV, "LW_WSMIN", "1") == "1"
+    ws && Base.invokelatest(_set_ws!, true)
+    try
+        return Base.invokelatest(_loop_weight_lean, ρ_bpc, s; kw...)
+    finally
+        ws && Base.invokelatest(_set_ws!, false)
+    end
+end
+
+function _loop_weight_lean(ρ_bpc, s; nb = parse(Int, get(ENV, "LW_NB", "2")))
     GC.gc(true); CUDA.reclaim()
     ρ = network(ρ_bpc); dtype = datatype(ρ_bpc)
     a = _open_index(ρ); D = dim(a); bs = cld(D, nb)
@@ -78,4 +88,16 @@ function loop_weight_lean(ρ_bpc, s; nb = parse(Int, get(ENV, "LW_NB", "2")))
         GC.gc(true); CUDA.reclaim()
     end
     return out
+end
+
+
+# cuTENSOR's default workspace preference can request scratch buffers of several GB for these D^4 contractions
+# (a 24 GB request killed the loop weight on an 80 GB H100 at D = 256; 1.5 GB at D = 128). During the loop weight the
+# default is switched to the minimal workspace (Julia >= 1.12 lets the constant be redefined; the call chain is
+# recompiled), and switched back afterwards because the minimal workspace slows the cooling contractions.
+function _set_ws!(min::Bool)
+    isdefined(Main, :cuTENSOR) || return
+    v = min ? Main.cuTENSOR.CUTENSOR_WORKSPACE_MIN : Main.cuTENSOR.CUTENSOR_WORKSPACE_DEFAULT
+    Main.cuTENSOR.WORKSPACE_DEFAULT == v || Core.eval(Main.cuTENSOR, :(const WORKSPACE_DEFAULT = $v))
+    return
 end
