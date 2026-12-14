@@ -19,6 +19,11 @@ const WINDOWS = parse.(Float64, split(get(ENV, "LC_WINDOWS", "100 200 300 400 50
 const HALFW = parse(Float64, get(ENV, "LC_HALFWIDTH", "6"))
 const LW_EVERY = parse(Int, get(ENV, "LW_EVERY", "5"))       # loop weight every LW_EVERY steps inside a window
 const LW_LEAN = get(ENV, "LW_LEAN", "1") == "1"              # lw_lean.jl (fits D = 256 on an H100); "0": loop_weight
+# LC_SPEC = "lo:hi:every ..." (beta ranges and loop-weight cadence in steps) replaces LC_WINDOWS/LC_HALFWIDTH/LW_EVERY;
+# with it no window-centre states are saved (the final checkpoint is kept). LW_SPARSE: sparse loop weight every n steps.
+const LC_SPEC = [parse.(Float64, split(x, ":")) for x in split(get(ENV, "LC_SPEC", ""))]
+const LW_SPARSE = parse(Int, get(ENV, "LW_SPARSE", "250"))
+const LW_EARLY = parse(Float64, get(ENV, "LW_EARLY", "2"))   # loop weight at every measurement below this beta
 const BP0_BLOCKS = parse(Int, get(ENV, "BP0_BLOCKS", "0"))   # extra BP blocks (5 iterations each) when no messages are restored
 println("cuTENSOR: ", Base.get_extension(ITensors.NDTensors, :NDTensorscuTENSORExt) !== nothing, "  fast update: ", FAST); flush(stdout)
 hz, chi, beta_target, dτ, wall = parse(Float64, ARGS[1]), parse(Int, ARGS[2]), parse(Float64, ARGS[3]), parse(Float64, ARGS[4]), parse(Float64, ARGS[5])
@@ -83,15 +88,16 @@ for i in 1:nsteps
     β = beta0 + 4*i*dτ
     done = (time() - t0) / 3600 > wall
     every = β < 10 ? 1 : 5
-    inwin = any(c -> abs(β - c) <= HALFW + 1e-9, WINDOWS)
+    inwin = isempty(LC_SPEC) ? any(c -> abs(β - c) <= HALFW + 1e-9, WINDOWS) : any(w -> w[1] - 1e-9 <= β <= w[2] + 1e-9, LC_SPEC)
+    lwnow = isempty(LC_SPEC) ? (inwin && i % LW_EVERY == 0) : any(w -> w[1] - 1e-9 <= β <= w[2] + 1e-9 && i % Int(w[3]) == 0, LC_SPEC)
     if i % every == 0 || i == nsteps || done
         e, mag = energy(t_bpc, s, Jt, Jh, Jd, hz)
-        Δ = ((inwin && i % LW_EVERY == 0) || β < 2 || i % 250 == 0 || i == nsteps) ? lw() : NaN
+        Δ = (lwnow || β < LW_EARLY || i % LW_SPARSE == 0 || i == nsteps) ? lw() : NaN
         push!(res["betas"], β); push!(res["bp_es"], real(e)); push!(res["bp_szs"], real(mag)); push!(res["delta_lc"], Δ); push!(res["maxdim"], maxvirtualdim(t_bpc))
         (i % 50 == 0 || inwin) && (println("beta=$β e=$(real(e)) m=$(real(mag)) Δ=$Δ D=$(maxvirtualdim(t_bpc)) elapsed=$(round((time()-t0)/3600; digits=2))h"); flush(stdout))
         (i % 100 == 0 || inwin || i == nsteps || done) && npzwrite(outfile, res)
     end
-    for c in WINDOWS   # keep the state at each window centre
+    for c in (isempty(LC_SPEC) ? WINDOWS : Float64[])   # keep the state at each window centre
         if abs(β - c) < 2dτ && c ∉ saved_centres
             savestate(joinpath(OUT, "state_fast_h$(hz)Chi$(chi)Beta$(round(β; digits=2))_F32.jld2")); push!(saved_centres, c)
             println("saved state at beta = $β"); flush(stdout)

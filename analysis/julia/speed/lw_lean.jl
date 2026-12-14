@@ -50,7 +50,8 @@ end
 unprimed copy of that index is split into `nb` blocks, so the running product holds D^4/nb words; at most
 one full half (D^4) plus two blocks are alive at once. The halves are rebuilt for each block."""
 function loop_weight_lean(ρ_bpc, s; kw...)
-    ws = get(ENV, "LW_WSMIN", "1") == "1"
+    # only needed (and only worth the recompilation of each switch) at large bond dimension
+    ws = get(ENV, "LW_WSMIN", "1") == "1" && maxvirtualdim(ρ_bpc) >= parse(Int, get(ENV, "LW_WSMIN_D", "160"))
     ws && Base.invokelatest(_set_ws!, true)
     try
         return Base.invokelatest(_loop_weight_lean, ρ_bpc, s; kw...)
@@ -62,7 +63,7 @@ end
 function _loop_weight_lean(ρ_bpc, s; nb = parse(Int, get(ENV, "LW_NB", "2")))
     GC.gc(true); CUDA.reclaim()
     ρ = network(ρ_bpc); dtype = datatype(ρ_bpc)
-    a = _open_index(ρ); D = dim(a); bs = cld(D, nb)
+    a = _open_index(ρ); D = dim(a); nb = clamp(nb, 1, D); bs = cld(D, nb); nb = cld(D, bs)   # no empty blocks at small D
     out = 0.0
     for b in 1:nb
         r = ((b - 1) * bs + 1):min(b * bs, D)
