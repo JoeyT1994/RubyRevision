@@ -50,13 +50,12 @@ end
 unprimed copy of that index is split into `nb` blocks, so the running product holds D^4/nb words; at most
 one full half (D^4) plus two blocks are alive at once. The halves are rebuilt for each block."""
 function loop_weight_lean(ρ_bpc, s; kw...)
-    # only needed (and only worth the recompilation of each switch) at large bond dimension
-    ws = get(ENV, "LW_WSMIN", "1") == "1" && maxvirtualdim(ρ_bpc) >= parse(Int, get(ENV, "LW_WSMIN_D", "160"))
-    ws && Base.invokelatest(_set_ws!, true)
+    ws = get(ENV, "LW_WSMIN", "1") == "1"
+    ws && (Base.invokelatest(_install_ws_hook!); LW_WS_MIN[] = true)
     try
         return Base.invokelatest(_loop_weight_lean, ρ_bpc, s; kw...)
     finally
-        ws && Base.invokelatest(_set_ws!, false)
+        LW_WS_MIN[] = false
     end
 end
 
@@ -94,11 +93,23 @@ end
 
 # cuTENSOR's default workspace preference can request scratch buffers of several GB for these D^4 contractions
 # (a 24 GB request killed the loop weight on an 80 GB H100 at D = 256; 1.5 GB at D = 128). During the loop weight the
-# default is switched to the minimal workspace (Julia >= 1.12 lets the constant be redefined; the call chain is
-# recompiled), and switched back afterwards because the minimal workspace slows the cooling contractions.
-function _set_ws!(min::Bool)
-    isdefined(Main, :cuTENSOR) || return
-    v = min ? Main.cuTENSOR.CUTENSOR_WORKSPACE_MIN : Main.cuTENSOR.CUTENSOR_WORKSPACE_DEFAULT
-    Main.cuTENSOR.WORKSPACE_DEFAULT == v || Core.eval(Main.cuTENSOR, :(const WORKSPACE_DEFAULT = $v))
+# workspace estimate is forced to the minimal preference through a flag read inside cuTENSOR's estimate wrapper
+# (installed once). An earlier version redefined the constant WORKSPACE_DEFAULT instead; that did not reach callers
+# already compiled (e.g. by loop weights at small D early in a run). The flag is cleared afterwards because the
+# minimal workspace slows the cooling contractions.
+const LW_WS_MIN = Ref(false)
+const _WS_HOOK = Ref(false)
+function _install_ws_hook!()
+    (_WS_HOOK[] || !isdefined(Main, :cuTENSOR)) && return
+    # replaces the @checked wrapper (same signature) once; a method redefinition invalidates every compiled caller
+    Core.eval(Main.cuTENSOR, quote
+        function cutensorEstimateWorkspaceSize(handle, desc, planPref, workspacePref, workspaceSizeEstimate)
+            wp = $(LW_WS_MIN)[] ? CUTENSOR_WORKSPACE_MIN : workspacePref
+            check() do
+                unchecked_cutensorEstimateWorkspaceSize(handle, desc, planPref, wp, workspaceSizeEstimate)
+            end
+        end
+    end)
+    _WS_HOOK[] = true
     return
 end
