@@ -186,12 +186,12 @@ def load_256():
         lc[bc] = np.interp(bc, b, s) + np.polyval(c, bc) - bc * np.polyval(np.polyder(c), bc)
     return dict(betas=b, e=e, cv=cv, s=s, lc=lc)   # inset (T = 0.01J): s_BP(100) + the correction term from beta = 106
 r256 = load_256()
-runs = {64: load_run(64, '0.0', '200.0'), 96: load_run(96, '0.0', '200.0'), 128: load_run(128, '0.0', '200.0'), 144: load_run(144, '0.0', '100.0')}
-ax = fig.add_subplot(gs[2]); r = r256; T = 1 / r['betas'][1:]
+runs = {64: load_run(64, '0.0', '200.0'), 96: load_run(96, '0.0', '200.0'), 128: load_run(128, '0.0', '200.0'), 144: load_run(144, '0.0', '100.0'), 196: load_196('0.0')}
+ax = fig.add_subplot(gs[2]); r = runs[128]; T = 1 / r['betas'][1:]
 ax.axhline(np.log(2), color=GREY, lw=1.3, ls='--'); ax.text(8, np.log(2) + 0.012, r'$\ln 2$', ha='right', va='bottom', fontsize=9)
 ax.plot(T, r['s'][1:], color=CRIMSON, lw=1.6, label=r'BP')
-ax.plot([1 / bc for bc in r['lc']], list(r['lc'].values()), 's', color='k', ms=3.6, ls='none', label='Loop corr.')
-ax.set_xscale('log'); ax.set(xlim=(4.5e-3, 10), ylim=(0, 0.8), xlabel=r'Temperature $T/J$'); ax.set_yticks([0, 0.2, 0.4, 0.6]); ax.set_xticks([1e-2, 1e-1, 1, 10])
+ax.plot(T, r['s_lc'][1:], color='k', lw=1.5, ls=':', label='Loop corr.')
+ax.set_xscale('log'); ax.set(xlim=(5e-3, 10), ylim=(0, 0.8), xlabel=r'Temperature $T/J$'); ax.set_yticks([0, 0.2, 0.4, 0.6]); ax.set_xticks([1e-2, 1e-1, 1, 10])
 ax.set_title('Entropy Density'); ax.legend(loc='lower right', handlelength=1.6, borderpad=0.35, fontsize=IF)
 ia = ax.inset_axes([0.06, 0.35, 0.56, 0.5]); Ds = np.array(sorted(runs))
 for y, c, ls, lab, va, dy in ((S0_EXACT, GREY, '--', r'$\lambda/3$', 'bottom', 0.00008), (S0_LC1, 'k', ':', r'$\lambda_{\rm B}/3 + W_6$', 'bottom', 0.00008),
@@ -206,11 +206,11 @@ letter(ax, 'C', dx=-0.03)
 
 # ================= D: heat capacity =================
 ax = fig.add_subplot(gs[3])
-cruns = {16: ('100.0', 'ComputedLogZ'), 64: ('200.0', 'V2'), 96: ('200.0', 'V2'), 256: None}
+cruns = {16: ('100.0', 'ComputedLogZ'), 64: ('200.0', 'V2'), 128: ('200.0', 'V2'), 256: None}
 cols = dict(zip(cruns, [sns.color_palette('rocket', as_cmap=True)(x) for x in np.linspace(0.05, 0.7, 4)]))
 for D, (bm, kind) in ((D, v or (None, None)) for D, v in cruns.items()):
     r = r256 if D == 256 else load_run(D, '0.0', bm, kind=kind); T = 1 / r['betas'][1:]; ax.plot(T, r['cv'][1:], color=cols[D], lw=1.5, label=r'$%d$' % D)
-ax.set_xscale('log'); ax.set(xlim=(4.5e-3, 10), ylim=(-0.01, 0.65), xlabel=r'Temperature $T/J$'); ax.set_yticks([0, 0.2, 0.4, 0.6]); ax.set_xticks([1e-2, 1e-1, 1, 10]); ax.set_title('Heat Capacity')
+ax.set_xscale('log'); ax.set(xlim=(5e-3, 10), ylim=(-0.01, 0.65), xlabel=r'Temperature $T/J$'); ax.set_yticks([0, 0.2, 0.4, 0.6]); ax.set_xticks([1e-2, 1e-1, 1, 10]); ax.set_title('Heat Capacity')
 ax.legend(loc='upper left', title=r'$D$', title_fontsize=IF, handlelength=0.8, borderpad=0.25, labelspacing=0.12, fontsize=IF, handletextpad=0.35, borderaxespad=0.25)
 r = r256; b = r['betas']; m = (b > 20) & (b < 40)
 p = np.polyfit(b[m], np.log(r['cv'][m] / b[m] ** 2), 1); gap = -p[0]
