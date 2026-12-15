@@ -12,6 +12,7 @@ include(joinpath(@__DIR__, "..", "ruby_fast.jl"))
 include(joinpath(@__DIR__, "fast_lib.jl"))
 include(joinpath(@__DIR__, "cholqr.jl"))
 include(joinpath(@__DIR__, "lw_lean.jl"))
+include(joinpath(@__DIR__, "energy64.jl"))
 const FAST = get(ENV, "FAST", "cq")   # "cq": Float32 CholeskyQR3 (validate_cq.log), "1": Float64 Gram, "0": standard QR
 const OUT = get(ENV, "OUT", "/mnt/home/jtindall/ceph/Data/Ruby/Resubmission")
 const CKPT_H = parse(Float64, get(ENV, "CKPT_H", "3"))
@@ -23,6 +24,11 @@ const LW_LEAN = get(ENV, "LW_LEAN", "1") == "1"              # lw_lean.jl (fits 
 # with it no window-centre states are saved (the final checkpoint is kept). LW_SPARSE: sparse loop weight every n steps.
 const LC_SPEC = [parse.(Float64, split(x, ":")) for x in split(get(ENV, "LC_SPEC", ""))]
 const LW_SPARSE = parse(Int, get(ENV, "LW_SPARSE", "250"))
+# Readout: the Float32 GPU contraction of the BP density matrices biases the energy by ~5e-6 J at low T (energy64.jl), which the
+# thermodynamic integration multiplies by beta. E64=1 (default) measures energy and magnetisation in Float64 from the
+# Float32 state; the Float32 readout is also recorded every E32_EVERY-th measurement ("bp_es32") to document the bias.
+const E64 = get(ENV, "E64", "1") == "1"
+const E32_EVERY = parse(Int, get(ENV, "E32_EVERY", "5"))
 const LW_EARLY = parse(Float64, get(ENV, "LW_EARLY", "2"))   # loop weight at every measurement below this beta
 const BP0_BLOCKS = parse(Int, get(ENV, "BP0_BLOCKS", "0"))   # extra BP blocks (5 iterations each) when no messages are restored
 println("cuTENSOR: ", Base.get_extension(ITensors.NDTensors, :NDTensorscuTENSORExt) !== nothing, "  fast update: ", FAST); flush(stdout)
@@ -36,7 +42,8 @@ else
     ts = Dictionary(vs, [v ∉ vms ? ITensors.delta(s[v][1], s[v][4]) * ITensors.delta(s[v][2], s[v][5]) * ITensors.delta(s[v][3], s[v][6]) : ITensor(1.0) for v in vs])
     t = TensorNetworkState(TensorNetwork(ts, g)); TNQS_.insert_virtualinds!(t; bond_dimension = 1); beta0 = 0.0
 end
-t_bpc = BeliefPropagationCache(t); t_bpc = adapt(CuArray{Float32})(t_bpc); dtype = datatype(t_bpc)
+const PREC = get(ENV, "PREC", "32") == "64" ? Float64 : Float32   # PREC=64: same algorithm in Float64 (precision test)
+t_bpc = BeliefPropagationCache(t); t_bpc = adapt(CuArray{PREC})(t_bpc); dtype = datatype(t_bpc)
 # Restore the BP messages saved with the checkpoint: a fresh BP solve converges very slowly to them, and restarting with
 # re-solved messages perturbs the state (energy +2e-4 at β = 42, D = 256, relaxing over Δβ ≈ 10). Old checkpoints have none.
 msgs = length(ARGS) >= 7 ? JLD2.load(ARGS[6]) : Dict()
@@ -59,12 +66,29 @@ B3x2 = adapt(dtype)(n_s_gate(s, Jt, Jh, Jd, 4*dτ))
 kw = (; maxdim = chi, cutoff = 1e-12, normalize_tensors = false)
 ag! = FAST == "cq" ? apply_gate_iTNS_cq! : FAST == "1" ? apply_gate_iTNS_fast! : apply_gate_iTNS!
 nsteps = round(Int, (beta_target - beta0) / (4dτ))
-res = Dict("betas" => Float64[], "bp_es" => Float64[], "bp_szs" => Float64[], "delta_lc" => Float64[], "maxdim" => Float64[], "dtau" => [dτ], "beta0" => [beta0])
+const NMEAS = Ref(0)
+function measure()
+    NMEAS[] += 1
+    e32 = (!E64 || (E32_EVERY > 0 && NMEAS[] % E32_EVERY == 0)) ? energy(t_bpc, s, Jt, Jh, Jd, hz) : (NaN, NaN)
+    E64 || return real(e32[1]), real(e32[2]), real(e32[1]), 0.0
+    for attempt in 1:2
+        try
+            e, m = energy64(t_bpc, s, Jt, Jh, Jd, hz)
+            return real(e), real(m), real(e32[1]), 1.0
+        catch err
+            println("Float64 readout failed (attempt $attempt): ", sprint(showerror, err)[1:min(end, 300)]); flush(stdout)
+            GC.gc(true); CUDA.reclaim()
+        end
+    end
+    isnan(e32[1]) && (e32 = energy(t_bpc, s, Jt, Jh, Jd, hz))
+    return real(e32[1]), real(e32[2]), real(e32[1]), 0.0     # fall back to the Float32 readout, flagged in "readout64"
+end
+res = Dict("bp_es32" => Float64[], "readout64" => Float64[], "betas" => Float64[], "bp_es" => Float64[], "bp_szs" => Float64[], "delta_lc" => Float64[], "maxdim" => Float64[], "dtau" => [dτ], "beta0" => [beta0])
 if beta0 == 0.0
-    e, mag = energy(t_bpc, s, Jt, Jh, Jd, hz)
+    e, mag, e32, r64 = measure(); push!(res["bp_es32"], e32); push!(res["readout64"], r64)
     push!(res["betas"], 0.0); push!(res["bp_es"], real(e)); push!(res["bp_szs"], real(mag)); push!(res["delta_lc"], 0.0); push!(res["maxdim"], 1.0)
 end
-tag = "Chi$(chi)h$(hz)Beta$(round(beta0; digits=2))to$(beta_target)_F32_2ndorder_fast"
+tag = "Chi$(chi)h$(hz)Beta$(round(beta0; digits=2))to$(beta_target)_$(PREC == Float64 ? "F64" : "F32")_2ndorder_fast"
 outfile = joinpath(OUT, "Fresh_$tag.npz")
 function savestate(f)
     tsave = adapt(Vector{Float32})(t_bpc); M = messages(tsave); es = collect(keys(M))
@@ -91,10 +115,10 @@ for i in 1:nsteps
     inwin = isempty(LC_SPEC) ? any(c -> abs(β - c) <= HALFW + 1e-9, WINDOWS) : any(w -> w[1] - 1e-9 <= β <= w[2] + 1e-9, LC_SPEC)
     lwnow = isempty(LC_SPEC) ? (inwin && i % LW_EVERY == 0) : any(w -> w[1] - 1e-9 <= β <= w[2] + 1e-9 && i % Int(w[3]) == 0, LC_SPEC)
     if i % every == 0 || i == nsteps || done
-        e, mag = energy(t_bpc, s, Jt, Jh, Jd, hz)
+        e, mag, e32, r64 = measure(); push!(res["bp_es32"], e32); push!(res["readout64"], r64)
         Δ = (lwnow || β < LW_EARLY || i % LW_SPARSE == 0 || i == nsteps) ? lw() : NaN
         push!(res["betas"], β); push!(res["bp_es"], real(e)); push!(res["bp_szs"], real(mag)); push!(res["delta_lc"], Δ); push!(res["maxdim"], maxvirtualdim(t_bpc))
-        (i % 50 == 0 || inwin) && (println("beta=$β e=$(real(e)) m=$(real(mag)) Δ=$Δ D=$(maxvirtualdim(t_bpc)) elapsed=$(round((time()-t0)/3600; digits=2))h"); flush(stdout))
+        (i % 50 == 0 || inwin) && (println("beta=$β e=$(real(e)) e32=$e32 m=$(real(mag)) Δ=$Δ D=$(maxvirtualdim(t_bpc)) elapsed=$(round((time()-t0)/3600; digits=2))h"); flush(stdout))
         (i % 100 == 0 || inwin || i == nsteps || done) && npzwrite(outfile, res)
     end
     for c in (isempty(LC_SPEC) ? WINDOWS : Float64[])   # keep the state at each window centre
