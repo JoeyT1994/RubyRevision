@@ -168,36 +168,55 @@ IF = 8.8                      # one size for all inset and legend text
 # ================= C: entropy density =================
 def at(r, key, T):
     ok = np.isfinite(r[key]); return r[key][ok][np.argmin(abs(r['betas'][ok] - 1 / T))]
-runs = {64: load_run(64, '0.0', '200.0'), 96: load_run(96, '0.0', '200.0'), 128: load_run(128, '0.0', '200.0'), 144: load_run(144, '0.0', '100.0'), 196: load_196('0.0')}
-ax = fig.add_subplot(gs[2]); r = runs[128]; T = 1 / r['betas'][1:]
+R256 = '/mnt/home/jtindall/ceph/Data/Ruby/Resubmission/'
+def load_256():
+    """D = 256 at h = 0: one cooling run (beta 0 -> 110, continued from its checkpoint with the BP messages to 206).
+    The energy is measured on a non-uniform grid (d beta = 0.04 below beta = 10, 0.2 above), so C_v is differentiated on
+    the actual grid. The loop correction s_LC = s + Delta - beta dDelta/dbeta is evaluated at the centre of the windows
+    where the loop weight was sampled (beta = 106 and 200; quadratic fit of Delta(beta) over each window)."""
+    fs = [np.load(R256 + 'clean256/Fresh_Chi256h0.0Beta%s_F32_2ndorder_fast.npz' % w) for w in ('0.0to110.0', '110.0to206.0')]
+    b = np.concatenate([f['betas'] for f in fs]); e = np.concatenate([f['bp_es'] for f in fs])
+    k = np.r_[True, np.diff(b) > 1e-9]; b, e = b[k], e[k]
+    cv = -b ** 2 * np.gradient(e, b, edge_order=2); hi = b >= 10; cv[hi] = savgol_filter(cv[hi], 21, 2)
+    s = np.log(2) + b * e - cumulative_trapezoid(e, b, initial=0)
+    lc = {}
+    for f, lo, hi_ in ((np.load(R256 + 'lcwin256/Fresh_Chi256h0.0Beta100.0to112.0_F32_2ndorder_fast.npz'), 100, 112), (fs[1], 194, 206)):
+        bb, dl = f['betas'], f['delta_lc'] / 3; m = np.isfinite(dl) & (bb >= lo - 1e-9) & (bb <= hi_ + 1e-9)
+        c = np.polyfit(bb[m], dl[m], 2); bc = 0.5 * (lo + hi_)
+        lc[bc] = np.interp(bc, b, s) + np.polyval(c, bc) - bc * np.polyval(np.polyder(c), bc)
+    return dict(betas=b, e=e, cv=cv, s=s, lc=lc)   # inset (T = 0.01J): s_BP(100) + the correction term from beta = 106
+r256 = load_256()
+runs = {64: load_run(64, '0.0', '200.0'), 96: load_run(96, '0.0', '200.0'), 128: load_run(128, '0.0', '200.0'), 144: load_run(144, '0.0', '100.0')}
+ax = fig.add_subplot(gs[2]); r = r256; T = 1 / r['betas'][1:]
 ax.axhline(np.log(2), color=GREY, lw=1.3, ls='--'); ax.text(8, np.log(2) + 0.012, r'$\ln 2$', ha='right', va='bottom', fontsize=9)
-ax.plot(T, r['s'][1:], color=CRIMSON, lw=1.6, label=r'BP'); ax.plot(T, r['s_lc'][1:], color='k', lw=1.5, ls=':', label='Loop corr.')
-ax.set_xscale('log'); ax.set(xlim=(5e-3, 10), ylim=(0, 0.8), xlabel=r'Temperature $T/J$'); ax.set_yticks([0, 0.2, 0.4, 0.6]); ax.set_xticks([1e-2, 1e-1, 1, 10])
+ax.plot(T, r['s'][1:], color=CRIMSON, lw=1.6, label=r'BP')
+ax.plot([1 / bc for bc in r['lc']], list(r['lc'].values()), 's', color='k', ms=3.6, ls='none', label='Loop corr.')
+ax.set_xscale('log'); ax.set(xlim=(4.5e-3, 10), ylim=(0, 0.8), xlabel=r'Temperature $T/J$'); ax.set_yticks([0, 0.2, 0.4, 0.6]); ax.set_xticks([1e-2, 1e-1, 1, 10])
 ax.set_title('Entropy Density'); ax.legend(loc='lower right', handlelength=1.6, borderpad=0.35, fontsize=IF)
 ia = ax.inset_axes([0.06, 0.35, 0.56, 0.5]); Ds = np.array(sorted(runs))
 for y, c, ls, lab, va, dy in ((S0_EXACT, GREY, '--', r'$\lambda/3$', 'bottom', 0.00008), (S0_LC1, 'k', ':', r'$\lambda_{\rm B}/3 + W_6$', 'bottom', 0.00008),
                               (S0_BETHE, CRIMSON, ':', r'$\lambda_{\rm B}/3$', 'bottom', 0.00008)):
     ia.axhline(y, color=c, lw=1.0, ls=ls); ia.text(22, y + dy, lab, color=c, fontsize=IF - 2.3, va=va, ha='left')
-ia.plot(Ds, [at(runs[D], 's', 0.01) for D in Ds], 'o-', color=CRIMSON, ms=3.6, lw=1.1, mec='k', mew=0.4)
-ia.plot(Ds, [at(runs[D], 's_lc', 0.01) for D in Ds], 's:', color='k', ms=3.4, lw=1.1)
-ia.set_xlim(16, 208); ia.set_ylim(0.0315, 0.0572); ia.set_xticks([64, 196])
+ia.plot(np.r_[Ds, 256], [at(runs[D], 's', 0.01) for D in Ds] + [np.interp(100, r256['betas'], r256['s'])], 'o-', color=CRIMSON, ms=3.6, lw=1.1, mec='k', mew=0.4)
+ia.plot(np.r_[Ds, 256], [at(runs[D], 's_lc', 0.01) for D in Ds] + [np.interp(100, r256['betas'], r256['s']) + r256['lc'][106.0] - np.interp(106, r256['betas'], r256['s'])], 's:', color='k', ms=3.4, lw=1.1)
+ia.set_xlim(16, 270); ia.set_ylim(0.0315, 0.0572); ia.set_xticks([64, 256])
 ia.set_yticks([]); ia.tick_params(labelsize=IF, length=2.5, width=0.8, pad=2); ia.set_xlabel(r'$D$', fontsize=IF, labelpad=-8.5)
 for sp in ia.spines.values(): sp.set_linewidth(1.0)
 letter(ax, 'C', dx=-0.03)
 
 # ================= D: heat capacity =================
 ax = fig.add_subplot(gs[3])
-cruns = {16: ('100.0', 'ComputedLogZ'), 64: ('200.0', 'V2'), 96: ('200.0', 'V2'), 196: ('100.0', 'CorrLength')}
+cruns = {16: ('100.0', 'ComputedLogZ'), 64: ('200.0', 'V2'), 96: ('200.0', 'V2'), 256: None}
 cols = dict(zip(cruns, [sns.color_palette('rocket', as_cmap=True)(x) for x in np.linspace(0.05, 0.7, 4)]))
-for D, (bm, kind) in cruns.items():
-    r = load_run(D, '0.0', bm, kind=kind); T = 1 / r['betas'][1:]; ax.plot(T, r['cv'][1:], color=cols[D], lw=1.5, label=r'$%d$' % D)
-ax.set_xscale('log'); ax.set(xlim=(5e-3, 10), ylim=(-0.01, 0.65), xlabel=r'Temperature $T/J$'); ax.set_yticks([0, 0.2, 0.4, 0.6]); ax.set_xticks([1e-2, 1e-1, 1, 10]); ax.set_title('Heat Capacity')
+for D, (bm, kind) in ((D, v or (None, None)) for D, v in cruns.items()):
+    r = r256 if D == 256 else load_run(D, '0.0', bm, kind=kind); T = 1 / r['betas'][1:]; ax.plot(T, r['cv'][1:], color=cols[D], lw=1.5, label=r'$%d$' % D)
+ax.set_xscale('log'); ax.set(xlim=(4.5e-3, 10), ylim=(-0.01, 0.65), xlabel=r'Temperature $T/J$'); ax.set_yticks([0, 0.2, 0.4, 0.6]); ax.set_xticks([1e-2, 1e-1, 1, 10]); ax.set_title('Heat Capacity')
 ax.legend(loc='upper left', title=r'$D$', title_fontsize=IF, handlelength=0.8, borderpad=0.25, labelspacing=0.12, fontsize=IF, handletextpad=0.35, borderaxespad=0.25)
-r = load_run(196, '0.0', '100.0', kind='CorrLength'); b = r['betas']; m = (b > 20) & (b < 40)
+r = r256; b = r['betas']; m = (b > 20) & (b < 40)
 p = np.polyfit(b[m], np.log(r['cv'][m] / b[m] ** 2), 1); gap = -p[0]
 ax.fill_between([1 / 40, 1 / 20], -0.01, 0.27, color='whitesmoke', zorder=0)
 ia = ax.inset_axes([0.41, 0.47, 0.56, 0.5]); ia.set_facecolor('whitesmoke')
-ia.semilogy(b[m], r['cv'][m] / b[m] ** 2, color=cols[196], lw=1.6); ia.semilogy(b[m], np.exp(np.polyval(p, b[m])), 'k--', lw=1.0)
+ia.semilogy(b[m], r['cv'][m] / b[m] ** 2, color=cols[256], lw=1.6); ia.semilogy(b[m], np.exp(np.polyval(p, b[m])), 'k--', lw=1.0)
 ia.text(0.5, 0.06, r'$\Delta_s\!=\!%.2fJ$' % gap, transform=ia.transAxes, ha='center', va='bottom', fontsize=IF)
 ia.set_xlim(19, 41); ia.set_xticks([20, 40]); ia.tick_params(labelsize=IF, length=2.5, width=0.8, which='both', pad=2); ia.minorticks_off()
 yy = r['cv'][m] / b[m] ** 2; ia.set_ylim(yy.min() / 5.5, yy.max() * 1.6); ia.set_yticks([]); ia.minorticks_off(); ia.tick_params(axis='y', which='both', left=False, right=False)
