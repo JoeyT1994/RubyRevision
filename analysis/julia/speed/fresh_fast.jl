@@ -26,9 +26,11 @@ const LC_SPEC = [parse.(Float64, split(x, ":")) for x in split(get(ENV, "LC_SPEC
 const LW_SPARSE = parse(Int, get(ENV, "LW_SPARSE", "250"))
 # Readout: the Float32 GPU contraction of the BP density matrices biases the energy by ~5e-6 J at low T (energy64.jl), which the
 # thermodynamic integration multiplies by beta. E64=1 (default) measures energy and magnetisation in Float64 from the
-# Float32 state; the Float32 readout is also recorded every E32_EVERY-th measurement ("bp_es32") to document the bias.
+# Float32 state, after Float64 BP sweeps of the messages; the Float32 readout is also recorded every E32_EVERY-th measurement
+# ("bp_es32") to document the bias. MEAS_EVERY: steps between measurements for beta >= 10 (default 5; every step below).
 const E64 = get(ENV, "E64", "1") == "1"
 const E32_EVERY = parse(Int, get(ENV, "E32_EVERY", "5"))
+const MEAS_EVERY = parse(Int, get(ENV, "MEAS_EVERY", "5"))
 const LW_EARLY = parse(Float64, get(ENV, "LW_EARLY", "2"))   # loop weight at every measurement below this beta
 const BP0_BLOCKS = parse(Int, get(ENV, "BP0_BLOCKS", "0"))   # extra BP blocks (5 iterations each) when no messages are restored
 println("cuTENSOR: ", Base.get_extension(ITensors.NDTensors, :NDTensorscuTENSORExt) !== nothing, "  fast update: ", FAST); flush(stdout)
@@ -66,14 +68,14 @@ B3x2 = adapt(dtype)(n_s_gate(s, Jt, Jh, Jd, 4*dτ))
 kw = (; maxdim = chi, cutoff = 1e-12, normalize_tensors = false)
 ag! = FAST == "cq" ? apply_gate_iTNS_cq! : FAST == "1" ? apply_gate_iTNS_fast! : apply_gate_iTNS!
 nsteps = round(Int, (beta_target - beta0) / (4dτ))
-const NMEAS = Ref(0)
+const NMEAS = Ref(0); const E64CONV = Ref(NaN)   # last change of the energy over the Float64 BP sweeps of the readout
 function measure()
     NMEAS[] += 1
     e32 = (!E64 || (E32_EVERY > 0 && NMEAS[] % E32_EVERY == 0)) ? energy(t_bpc, s, Jt, Jh, Jd, hz) : (NaN, NaN)
     E64 || return real(e32[1]), real(e32[2]), real(e32[1]), 0.0
     for attempt in 1:2
         try
-            e, m = energy64(t_bpc, s, Jt, Jh, Jd, hz)
+            e, m, info = energy64(t_bpc, s, Jt, Jh, Jd, hz); E64CONV[] = info.conv
             return real(e), real(m), real(e32[1]), 1.0
         catch err
             println("Float64 readout failed (attempt $attempt): ", sprint(showerror, err)[1:min(end, 300)]); flush(stdout)
@@ -83,9 +85,9 @@ function measure()
     isnan(e32[1]) && (e32 = energy(t_bpc, s, Jt, Jh, Jd, hz))
     return real(e32[1]), real(e32[2]), real(e32[1]), 0.0     # fall back to the Float32 readout, flagged in "readout64"
 end
-res = Dict("bp_es32" => Float64[], "readout64" => Float64[], "betas" => Float64[], "bp_es" => Float64[], "bp_szs" => Float64[], "delta_lc" => Float64[], "maxdim" => Float64[], "dtau" => [dτ], "beta0" => [beta0])
+res = Dict("bp_es32" => Float64[], "readout64" => Float64[], "e64_conv" => Float64[], "betas" => Float64[], "bp_es" => Float64[], "bp_szs" => Float64[], "delta_lc" => Float64[], "maxdim" => Float64[], "dtau" => [dτ], "beta0" => [beta0])
 if beta0 == 0.0
-    e, mag, e32, r64 = measure(); push!(res["bp_es32"], e32); push!(res["readout64"], r64)
+    e, mag, e32, r64 = measure(); push!(res["bp_es32"], e32); push!(res["readout64"], r64); push!(res["e64_conv"], E64CONV[])
     push!(res["betas"], 0.0); push!(res["bp_es"], real(e)); push!(res["bp_szs"], real(mag)); push!(res["delta_lc"], 0.0); push!(res["maxdim"], 1.0)
 end
 tag = "Chi$(chi)h$(hz)Beta$(round(beta0; digits=2))to$(beta_target)_$(PREC == Float64 ? "F64" : "F32")_2ndorder_fast"
@@ -111,11 +113,11 @@ for i in 1:nsteps
     global t_bpc = bp_update(t_bpc); rescale!(t_bpc)
     β = beta0 + 4*i*dτ
     done = (time() - t0) / 3600 > wall
-    every = β < 10 ? 1 : 5
+    every = β < 10 ? 1 : MEAS_EVERY
     inwin = isempty(LC_SPEC) ? any(c -> abs(β - c) <= HALFW + 1e-9, WINDOWS) : any(w -> w[1] - 1e-9 <= β <= w[2] + 1e-9, LC_SPEC)
     lwnow = isempty(LC_SPEC) ? (inwin && i % LW_EVERY == 0) : any(w -> w[1] - 1e-9 <= β <= w[2] + 1e-9 && i % Int(w[3]) == 0, LC_SPEC)
     if i % every == 0 || i == nsteps || done
-        e, mag, e32, r64 = measure(); push!(res["bp_es32"], e32); push!(res["readout64"], r64)
+        e, mag, e32, r64 = measure(); push!(res["bp_es32"], e32); push!(res["readout64"], r64); push!(res["e64_conv"], E64CONV[])
         Δ = (lwnow || β < LW_EARLY || i % LW_SPARSE == 0 || i == nsteps) ? lw() : NaN
         push!(res["betas"], β); push!(res["bp_es"], real(e)); push!(res["bp_szs"], real(mag)); push!(res["delta_lc"], Δ); push!(res["maxdim"], maxvirtualdim(t_bpc))
         (i % 50 == 0 || inwin) && (println("beta=$β e=$(real(e)) e32=$e32 m=$(real(mag)) Δ=$Δ D=$(maxvirtualdim(t_bpc)) elapsed=$(round((time()-t0)/3600; digits=2))h"); flush(stdout))
