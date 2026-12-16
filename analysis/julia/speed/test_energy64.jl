@@ -12,7 +12,7 @@ else
 end
 tt = @elapsed r = energy(b, s, 1.0, 1.0, 1.0, hz);   println("Float32 GPU readout : e = ", real(r[1]), "  m = ", real(r[2]), "  ($(round(tt; digits=1)) s)")
 for k in 1:2
-    tt = @elapsed r = energy64(b, s, 1.0, 1.0, 1.0, hz); println("hybrid Float64      : e = ", real(r[1]), "  m = ", real(r[2]), "  ($(round(tt; digits=1)) s)")
+    tt = @elapsed r = energy64(b, s, 1.0, 1.0, 1.0, hz); println("Float64 readout     : e = ", real(r[1]), "  m = ", real(r[2]), "  rounds ", r[3].es, "  ($(round(tt; digits=1)) s)")
 end
 if get(ENV, "CPU32", "0") == "1"
     tt = @elapsed r = energy(adapt(Vector{Float32})(b), s, 1.0, 1.0, 1.0, hz); println("Float32 CPU library : e = ", real(r[1]), "  m = ", real(r[2]), "  ($(round(tt; digits=1)) s)")

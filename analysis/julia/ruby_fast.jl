@@ -12,7 +12,8 @@ function vertex_gate(sv, Jt, hz, dτ)
     return ITensors.exp(-dτ * Hv)
 end
 
-bp_update(bpc) = first(TNQS_._update(bpc; maxiter = 5, tolerance = 1e-6))
+const BP_ITERS = parse(Int, get(ENV, "BP_ITERS", "5")); const BP_TOL = parse(Float64, get(ENV, "BP_TOL", "1e-6"))
+bp_update(bpc) = first(TNQS_._update(bpc; maxiter = BP_ITERS, tolerance = BP_TOL))
 
 """Second-order cooling. Each step applies V(dτ) B1 B2 B3(2dτ) B2 B1 V(dτ), raising β by 4dτ.
 Measurements every `measure_every` steps. Set `T` to Float32 or Float64."""
