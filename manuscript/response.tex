@@ -1,0 +1,191 @@
+\documentclass{article}
+
+% Formatting
+\usepackage[margin=0.95in]{geometry}
+\usepackage[parfill]{parskip}
+\usepackage[utf8]{inputenc}
+\usepackage[framemethod=TikZ]{mdframed}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{physics}
+
+% Math
+\usepackage{amsmath,amssymb,amsfonts,amsthm,bbm,bm}
+
+% Links setup
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  urlcolor=blue,
+  citecolor=blue
+}
+
+\begin{document}
+%===========================
+% Cover letter to the Editor
+%===========================
+
+Dear Editors,
+
+\medskip
+
+We thank you and the referees for feedback on our manuscript. We have significantly improved the manuscript based on this (see full list of changes at the bottom). In particular, we have extended our zero-field calculations to lower temperatures, tested the stability of the liquid towards the crystals of Ref.~[7] directly with pinning fields, and added a finite-temperature phase diagram. We also now distinguish the singlet and triplet gaps, and show that the magnetization within the plateaus is carried by fractionalized spin-$\frac{1}{2}$ excitations. All of our claims now concern finite temperature.
+
+Included in our resubmission materials is a PDF of the manuscript with changes highlighted in blue.
+
+We believe that with these results the paper is substantially improved and suitable for publication in Physical Review Letters. The finite-temperature behavior of frustrated two-dimensional quantum magnets is what experiments probe, but it is very difficult to compute. Our calculations follow this model in the thermodynamic limit down to temperatures two orders of magnitude below its gaps, and show that the low-temperature states are liquids with fractionalized magnetic excitations.
+
+\medskip
+Sincerely,\\
+Antonio Francesco Mello, E. Miles Stoudenmire, and Joseph Tindall
+
+\medskip
+
+\vspace{1em}
+\hrule
+\vspace{1em}
+
+%===========================
+% Response to Referee A
+%===========================
+
+\section*{Response to Referee A}
+
+\begin{mdframed}[roundcorner=10pt, backgroundcolor=gray!15]
+\textbf{Referee's summary.}\\[2pt]
+``The reported work describes a numerical study of the finite-temperature properties of the spin-1/2 Heisenberg antiferromagnet on the ruby lattice with equal nearest- and next-nearest-neighbor interactions in zero and finite magnetic fields. [\dots] The adopted tensor-network-plus-BP approach is an interesting and potentially useful tool for studying quantum magnets. However, the studied spin model has been around for a while [7-11]. Furthermore, some of the reported results -- the quantum disordered ground state at H=0 and the magnetization plateaus -- are not new, see [7,8,11]. The work's other main claim, the quantum ground state with exponentially large (macroscopic?) degeneracy, is not convincingly established. Finally, the finite-temperature phase diagram has not really been constructed. Taking everything into account I cannot recommend the current manuscript for publication neither in Physical Review Letters nor in Physical Review B.''
+\end{mdframed}
+\medskip
+
+We thank the referee for their careful review of the paper and their criticism, to which we respond below. Refs.~[7,8,11] study the ground state of this model, whereas our results concern finite temperature. We agree that our data do not establish a degeneracy of the ground state itself, and we have now carefully written the relevant statements so that they refer to finite temperature. This is the regime probed by experiments, on materials and on quantum simulators. Below the formation temperatures we identify, the liquids are the states such experiments would observe, unless they could reach temperatures well below $10^{-3}J$.
+
+\vspace{1em}
+
+\begin{mdframed}[roundcorner=10pt, backgroundcolor=gray!15]
+\textbf{Referee's comment:}\\[2pt]
+``1) The magnetization curves presented in Fig. 3A closely match the M(H) curve from Ref. [7], Fig. 4(b). For T=0, both works use the same bond dimension. (By the way, Ref.[7] is now published PRB 114, 074435.) A possible added value of the finite-T numerical study would be the H-T phase diagram. However, Fig. 3 presents only ``heatmaps'' of susceptibility, specific heat, and entropy, but there is no quantitative overlay of the boundaries extracted from different observables. It is not shown whether peaks in C(T,H), peaks in chi(T,H), and features in Mz(T,H) or entropy occur at the same fields and temperatures. Without line cuts, error bars, and consistency checks, the claim of mapping out the finite-temperature phase diagram (pages 1 and 6) is not convincing at all.''
+\end{mdframed}
+
+We have updated Ref.~[7] to its published version.
+
+We agree that the heat maps alone did not establish a phase diagram. We have added a phase diagram (new Fig.~2A) marking where each plateau is established, and line cuts of $\chi_m$, $C_v$ and $s$ versus field (Appendix, Fig.~S6). The peaks of $\chi_m$ and $C_v$ and the maxima of $s$ coincide with the plateau edges defined by $m_z$, and the formation temperatures are converged in bond dimension. We now state that the boundaries are crossovers.  The new Fig.~3 adds the activation energies and fractionalized spin of the magnetic excitations above the liquids and shows the entropy across the plateaus and the minimal effects of a loop correction.
+
+We note our lowest temperature energies at $h = 0$ sit only $0.04\%$ higher than Ref.~[7], a difference comparable to the error BP itself makes for their crystal, so at zero field the energies alone cannot discriminate between the crystal and the liquid. Near the $m_z = 1/2$ plateau, however, our energies are lower by up to $0.35\%$, far beyond our convergence errors in bond dimension (Appendix, Fig.~S3). Lower-energy states than those of Ref.~[7] must therefore exist there.
+
+The temperature scales down to which we can exclude the states of Ref.~[7] therefore differ between the two plateaus. At $h = 0$, where the energies are inconclusive, the residual entropy is constant down to $T = 2\times10^{-3}J$, and a weak field favoring one of the crystals of Ref.~[7] is not amplified (point 3). In the $m_z = 1/2$ plateau the state of Ref.~[7] lies above our thermal energy and so cannot be the ground state, and the response to a field favoring it, relative to that of free moments ($T\chi_O$), decreases upon cooling down to $T = 0.005J$ (point 3).
+
+\vspace{1em}
+
+\begin{mdframed}[roundcorner=10pt, backgroundcolor=gray!15]
+\textbf{Referee's comment:}\\[2pt]
+``2) The argument that the system avoids a phase transition because C(T,H) remains finite and continuous (pp. 1 and 3; Figs. 2B and 4C) is not persuasive. In two dimensions, finite-temperature Kosterlitz–Thouless transitions, including those in XY and p-state (p$>$4) clock models, can produce a smooth specific heat with no divergence, so a featureless C(T) is not diagnostic of the absence of a transition. Consequently, any claim that no finite-temperature transition occurs must be supported by a detailed analysis of the correlation length (or equivalent stiffness/order-parameter scaling), not by the smoothness of the heat capacity alone.''
+\end{mdframed}
+
+We agree and have removed the argument of no phase transition based on the heat capacity. We can, however, rely on the entropy: a transition into an ordered or quasi-ordered state, including a Kosterlitz--Thouless transition, releases entropy. At $h = 0$ the residual entropy is finite and constant between $T = 10^{-2}J$ and $2\times10^{-3}J$, varying by less than $2\%$ ($0.2\%$ with the loop correction) at $D = 196$ (Appendix, Fig.~S2A), and the BP-measured correlation length saturates rather than growing upon cooling and increasing the bond dimension (Fig.~S7B). Inside the plateaus the susceptibility $\chi_m$ vanishes, which excludes a Kosterlitz--Thouless transition of the $U(1)$ spin symmetry. We therefore find no evidence of a transition within the plateaus down to our lowest temperatures.
+
+\vspace{1em}
+
+\begin{mdframed}[roundcorner=10pt, backgroundcolor=gray!15]
+\textbf{Referee's comment:}\\[2pt]
+``3) My main concern is related to the conflict with Ref. [7] regarding the zero-field ground state. Based on the residual entropy density observed for T/J = $10^{-2}$, the authors suggest the simplex liquid state instead of the valence bond crystal found in [7]. The presence of the residual entropy, which coincides with the number of dimer coverings of the hexagonal lattice, only points that the effective interactions operating within the nearly degenerate manifold of the singlet states for the effective quantum-dimer model (QDM) are weaker than the respective temperature scale of 0.01J. Selection of the true quantum ground state and the accompanied entropy reduction may take place at lower temperatures. This possibility is by no means excluded by the obtained numerical data. A similar behavior is known to appear for the spin-1/2 Heisenberg AF on a kagome lattice albeit with somewhat different energy scale of $\sim$0.02-0.05J. No wonder that the problem of its true ground state remains unresolved up to now.''
+\end{mdframed}
+
+We agree that a ground state could be selected below our temperatures, and we have reemphasized our claims as being relevant to finite temperature. 
+
+To probe this scenario further we have extended our zero-field calculations down to $T = 2\times10^{-3}J$ (Appendix, Fig.~S2A). At $D = 196$ the entropy is finite and constant between $T = 10^{-2}J$ and $2\times10^{-3}J$, varying by less than $2\%$ ($0.2\%$ with the loop correction). The drop seen at small bond dimension vanishes as $D$ increases. We have also tested it directly: in a six-site cell that can represent the crystals of Ref.~[7], we slightly strengthen the bonds of one crystal and measure the response. If the system were tending towards this crystal, it would amplify this small push, with a Curie--Weiss susceptibility $\chi \propto 1/(T - \theta)$. We find no amplification down to $T = 0.005J$: the response follows the Curie law of free, degenerate dimer coverings, with no free parameter (Appendix, Fig.~S8). A staggered-field test in the $m_z = 1/2$ plateau likewise shows no tendency towards the state of Ref.~[7] (Fig.~S9). We now state explicitly that selection at even lower temperatures cannot be excluded but that our tests and current data strongly indicate that very low temperatures would be needed to see preferential ordering. 
+
+The decay of the thermal magnetization to its plateau value also probes the nature of the liquid state (see new Fig.~3B). Within a plateau the magnetization deviates from its plateau value only through thermally excited magnetic excitations, i.e.\ those carrying a net spin along the field, and comparing the magnetization at neighboring fields gives their spin directly. We find spin $\frac{1}{2}$, converged in bond dimension, rather than the spin $1$ of triplets. Any excitation created locally carries integer spin, so these are halves of one: monomers of the dimer covering. Such excitations are deconfined in a dimer liquid but would be confined in a crystal.
+
+Finally, the value of the residual entropy is itself a sharp test. BP and the loop-corrected BP converge to the entropy of dimer coverings evaluated at the same orders of the loop expansion, which approach the exact honeycomb value from below. The residual entropy we observe is therefore quantitatively that of the full manifold of dimer coverings, with no sign of a reduction towards a crystal.
+
+\vspace{1em}
+
+\begin{mdframed}[roundcorner=10pt, backgroundcolor=gray!15]
+\textbf{Referee's comment:}\\[2pt]
+``4) Related to 3), throughout the paper, the authors should make a clear distinction between the gap to lowest magnetic (triplet) states in the spectrum, which, in particular, determines the width of the `M=0' magnetization plateau, and the gap in the singlet subsector, which is set by the effective QDM parameters.''
+\end{mdframed}
+
+We now make this distinction throughout. The triplet gap $\Delta_t \approx 0.43J$ sets the width of the $m_z = 0$ plateau. The singlet gap $\Delta_s \approx 0.22J$, from the heat capacity, is smaller, and agrees with exact diagonalization: the gaps of 24- and 30-spin clusters are $0.21J$ and $0.23J$, in both cases to a singlet, far below the lowest triplet (Appendix). The scale that splits the singlet manifold itself lies below our lowest temperature. By magnetic we mean excitations carrying a net spin along the field, which change the magnetization; the singlets do not. In the $m_z = 1/2$ plateau the order is reversed: the lowest excitations are magnetic, spin-down holes and spin-up particles whose activation energies vanish at the lower and upper plateau edges respectively and cross near $h \approx 2.35J$ (new Fig.~3A; Appendix, Fig.~S4B).
+
+\vspace{1em}
+
+\begin{mdframed}[roundcorner=10pt, backgroundcolor=gray!15]
+\textbf{Referee's comment:}\\[2pt]
+``5) I did not find any discussion, neither in the text nor in the caption, related to the inset in Fig.3A, the inset has no axis labels.''
+\end{mdframed}
+
+We have redrawn Fig.~3, which is now Fig.~2. All panels and insets now have axis labels and are described in the caption.
+
+\vspace{1em}
+
+\begin{mdframed}[roundcorner=10pt, backgroundcolor=gray!15]
+\textbf{Referee's comment:}\\[2pt]
+``6) The same symbol chi is used for both the bond dimension and the magnetic susceptibility.''
+\end{mdframed}
+
+We now use $D$ for the bond dimension.
+
+\vspace{1em}
+
+%===========================
+% Response to Referee B
+%===========================
+
+\section*{Response to Referee B}
+
+\begin{mdframed}[roundcorner=10pt, backgroundcolor=gray!15]
+\textbf{Referee's summary.}\\[2pt]
+``This manuscript study the spin-1/2 Heisenberg antiferromagnet on the ruby lattice with next-nearest-neighbor interactions in an external magnetic field h, at finite temperature T, down to very low T [\dots]. I think that this manuscript contains interesting results in the field of frustrated magnetism and in the field of numerical methods using TNS methods where the BP based approach is a recent potentially promising approach which as up to now not much tested especially for the calculation at finite T. However it seems to me that the manuscript meets the standart of Physical Review Letters and is more appropriate to Physical Review, perhaps as a letter, provided a few improvements:''
+\end{mdframed}
+\medskip
+
+We thank the referee for their positive assessment and constructive suggestions, to which we respond below.
+
+\vspace{1em}
+
+\begin{mdframed}[roundcorner=10pt, backgroundcolor=gray!15]
+\textbf{Referee's comment:}\\[2pt]
+``1) a more detailled discussion of the accuracy of the results: the results seems well converged as a function of the bond dimensions, but what about the approximations made in the extended BP method, the accuracy of the density matrices and the thermodynamic properties, how robust is the conclusion of degenerate plateaus to the inclusion of further correction in the BP approach?''
+\end{mdframed}
+
+We have added an Appendix section on accuracy and convergence (Fig.~S2, Tables~S1 and S2). The energies are converged in bond dimension, agree with a high-temperature series expansion, and are essentially unchanged by the loop correction. The entropy is more sensitive: the loop correction raises the residual entropy at $h = 0$ by about $7\%$, towards the exact dimer value. Higher-order corrections would raise it further rather than remove it. For dimer coverings each order of the loop expansion adds the entropy of larger loops, raising the estimate monotonically from the Bethe value towards the exact honeycomb value, and our BP and loop-corrected entropies track these orders. Removing the entropy would instead require energy splittings of order $T$ within the manifold, whereas the loop correction changes the energy by less than $10^{-6}J$.
+
+\vspace{1em}
+
+\begin{mdframed}[roundcorner=10pt, backgroundcolor=gray!15]
+\textbf{Referee's comment:}\\[2pt]
+``2) in page 3, second column, it is said that ``the results are completely unchanged using a larger, six-site (18 spins) unit cell, where the system woukld be capable of forming one of the three crystalline states observed in Ref. 7''. This deserve to be more discussed. The ability of the two-site unit cell to detect a crystalline state and the results with the six-site unit cell.''
+\end{mdframed}
+
+We have expanded this discussion (Appendix, Fig.~S7A). The six-site cell can represent the crystals of Ref.~[7], and its energies agree with the two-site cell to $\sim 10^{-6}J$. Both start from the symmetric infinite-temperature state, so this comparison alone does not exclude crystallization. We have therefore used the six-site cell to test it directly (Fig.~S8): we find strengthening the bonds of one crystal by only $0.5\%$ ($\epsilon = 0.005$) selects it fully below $T \approx 0.01J$, so the cell readily forms a crystal when one is favored. But the system does not amplify this push: its response is exactly that of free, degenerate dimer coverings, with no sign of an intrinsic preference for the crystal.
+
+\vspace{1em}
+
+\begin{mdframed}[roundcorner=10pt, backgroundcolor=gray!15]
+\textbf{Referee's comment:}\\[2pt]
+``3) in Fig 2 of the SM, the BP results are compared with those obtained via the CTMRG ones. What are the conclusions that could be made?''
+\end{mdframed}
+
+At $h = 0$ our finite temperature energy is $0.04\%$ higher than that of Ref.~[7], comparable to the error BP itself makes for their crystal. Near the $m_z = 1/2$ plateau they are lower by up to $0.35\%$, well beyond our convergence errors. Since the thermal energy is bounded below by the ground-state energy, lower-energy states than those reported must exist there, consistent with the wider $m_z = 1/2$ plateau we find. We have also now confirmed this with our own $T = 0$ calculations, contracted with CTMRG (Appendix). At $h = 0$ we reproduce the energy of Ref.~[7] for its columnar crystal. At $h = 2.25J$, a variational state with $m_z = 1/2$ in a larger unit cell of eight triangles, which the six-triangle cell of Ref.~[7] cannot accommodate, lies $6.7\times10^{-4}J$ below their energy and agrees with our thermal energy at $T = 0.01J$. We now state the energy comparison in the main text and give these results in the Appendix.
+
+\vspace{1em}
+
+\begin{mdframed}[roundcorner=10pt, backgroundcolor=gray!15]
+\textbf{Referee's comment:}\\[2pt]
+``4) the values of the gaps deduced from the heat capacity may deserve to be discussed, could one say something about the nature of the excitations involved?''
+\end{mdframed}
+
+At $h = 0$ the heat-capacity gap is a singlet gap, below the triplet gap that sets the width of the $m_z = 0$ plateau (see our response to Referee A, point 4). In the $m_z = 1/2$ plateau the lowest excitations are instead magnetic, i.e.\ they carry a net spin along the field and change the magnetization: spin-down holes and spin-up particles whose activation energies vanish at the lower and upper plateau edges (new Fig.~3A). In both plateaus we now extract activation energies from the thermal magnetization, which is carried by spin-$\frac{1}{2}$ excitations rather than triplets (new Fig.~3). The $m_z = 1/3$ plateau forms only near our lowest temperatures so we have not applied this analysis.
+
+\section*{Revisions, in order of appearance}
+\begin{itemize}
+    \item The abstract and Introduction now frame our claims at finite temperature, and introduce the fractionalized excitations of the liquid.
+    \item The Model section no longer attributes the crystals of Ref.~[7] to their unit cell and initial states.
+    \item Fig.~1 is redrawn for visual clarity, with an inset showing the residual entropy versus bond dimension, and the zero-field results now compare the residual entropy with the dimer entropies at the same orders of the loop expansion, distinguish the singlet and triplet gaps and extend down to $T = 2\times10^{-3}J$.
+    \item Fig.~2 (previously Fig.~3) now contains a finite-temperature phase diagram, and the plateaus are overlaid on the susceptibility and heat capacity.
+    \item The new Fig.~3 shows the activation energies, carrier spin and entropy across the plateaus. The previous Fig.~4 has moved to the Appendix.
+    \item The finite-field results add the comparison with the energies of Ref.~[7] and the fractionalized spin-$\frac{1}{2}$ carriers.
+    \item The Appendix adds sections on accuracy and convergence, zero-field energy scales, the magnetization carriers, line cuts, the six-site unit cell, and the pinning and staggered-field tests.
+    \item The bond dimension is now denoted $D$, Ref.~[7] is updated to its published version, and the text has been edited throughout for length.
+\end{itemize}
+\end{document}
