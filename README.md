@@ -5,7 +5,7 @@ frustrated ruby lattice" (Mello, Stoudenmire, Tindall).
 
 | Folder | Contents |
 |---|---|
-| `manuscript/` | The revised paper (git submodule, linked to Overleaf): `annotated_main_nosupp.tex` and `annotated_supplemental.tex` (changes in blue), their clean copies, `response.tex`, `Figures/`. |
+| `manuscript/` | The revised paper (same files as the Overleaf project): `annotated_main_nosupp.tex` and `annotated_supplemental.tex` (changes in blue), their clean copies, `response.tex`, `Figures/`. |
 | `old_manuscript/` | The paper as first submitted to PRL (and the earlier Nature Physics version), its figures, the original plotting script `Plot_Antonio.py`, and the referee reports. |
 | `code/simulation/` | Julia code for the tensor network runs (TensorNetworkQuantumSimulator.jl) and the Slurm scripts. |
 | `code/figures/` | One Python script per figure of the revised paper. |
@@ -16,7 +16,7 @@ frustrated ruby lattice" (Mello, Stoudenmire, Tindall).
 ## Getting the repository
 
 ```bash
-git clone --recurse-submodules git@github.com:JoeyT1994/RubyRevision.git
+git clone git@github.com:JoeyT1994/RubyRevision.git
 ```
 
 ## Figures
