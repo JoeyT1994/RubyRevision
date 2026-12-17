@@ -1,10 +1,14 @@
-# data and checkpoints live on ceph (/mnt/home/jtindall/ceph/Data/Ruby, .../RubyLattice)
-*.npz
+# saved states and checkpoints live on ceph; only the small result files under data/ are tracked
 *.jld2
 *.h5
-# archives and third-party papers
+*.npz
+!data/**/*.npz
+# local-only: compatibility link for running jobs, logs, figure previews, archives, third-party PDFs
+/analysis/
+code/simulation/logs/
+code/figures/preview/
 *.zip
-2612.02449v1.pdf
+notes/*.pdf
 # LaTeX build products
 *.aux
 *.blg
@@ -18,5 +22,3 @@
 __pycache__/
 *.pyc
 .DS_Store
-analysis/julia/logs/
-.claude/
