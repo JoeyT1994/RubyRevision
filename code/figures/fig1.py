@@ -184,6 +184,14 @@ def load_256():
         c = np.polyfit(bb[m], dl[m], 2); bc = 0.5 * (lo + hi_)
         lc[bc] = np.interp(bc, b, s) + np.polyval(c, bc) - bc * np.polyval(np.polyder(c), bc)
     return dict(betas=b, e=e, cv=cv, s=s, lc=lc)   # inset (T = 0.01J): s_BP(100) + the correction term from beta = 106
+H0_DS = (64, 96, 128, 144, 196, 256)
+def h0_series(D, B=100.0):
+    """h = 0 series, one protocol for every D (step 0.005, Float64 readout): s_BP and s_LC at T = 0.01J; the loop
+    correction Delta(beta) is fitted linearly over its window 94 <= beta <= 106."""
+    d = np.load(RESUB + '/h0_consistent/dt0.005/Fresh_Chi%dh0.0Beta0.0to106.0_F32_2ndorder_fast.npz' % D); b, e = d['betas'], d['bp_es']
+    s = np.interp(B, b, np.log(2) + b * e - cumulative_trapezoid(e, b, initial=0))
+    dl = d['delta_lc'] / 3; m = np.isfinite(dl) & (b >= 94 - 1e-9); c = np.polyfit(b[m], dl[m], 1)
+    return s, s + np.polyval(c, B) - B * c[0]
 r256 = load_256()
 runs = {64: load_run(64, '0.0', '200.0'), 96: load_run(96, '0.0', '200.0'), 128: load_run(128, '0.0', '200.0'), 144: load_run(144, '0.0', '100.0'), 196: load_196('0.0')}
 ax = fig.add_subplot(gs[2]); r = runs[128]; T = 1 / r['betas'][1:]
@@ -196,8 +204,9 @@ ia = ax.inset_axes([0.06, 0.35, 0.56, 0.5]); Ds = np.array(sorted(runs))
 for y, c, ls, lab, va, dy in ((S0_EXACT, GREY, '--', r'$\lambda/3$', 'bottom', 0.00008), (S0_LC1, 'k', ':', r'$\lambda_{\rm B}/3 + W_6$', 'bottom', 0.00008),
                               (S0_BETHE, CRIMSON, ':', r'$\lambda_{\rm B}/3$', 'bottom', 0.00008)):
     ia.axhline(y, color=c, lw=1.0, ls=ls); ia.text(22, y + dy, lab, color=c, fontsize=IF - 2.3, va=va, ha='left')
-ia.plot(np.r_[Ds, 256], [at(runs[D], 's', 0.01) for D in Ds] + [np.interp(100, r256['betas'], r256['s'])], 'o-', color=CRIMSON, ms=3.6, lw=1.1, mec='k', mew=0.4)
-ia.plot(np.r_[Ds, 256], [at(runs[D], 's_lc', 0.01) for D in Ds] + [np.interp(100, r256['betas'], r256['s']) + r256['lc'][106.0] - np.interp(106, r256['betas'], r256['s'])], 's:', color='k', ms=3.4, lw=1.1)
+h0 = [h0_series(D) for D in H0_DS]
+ia.plot(H0_DS, [x[0] for x in h0], 'o-', color=CRIMSON, ms=3.6, lw=1.1, mec='k', mew=0.4)
+ia.plot(H0_DS, [x[1] for x in h0], 's:', color='k', ms=3.4, lw=1.1)
 ia.set_xlim(16, 270); ia.set_ylim(0.0315, 0.0572); ia.set_xticks([64, 256])
 ia.set_yticks([]); ia.tick_params(labelsize=IF, length=2.5, width=0.8, pad=2); ia.set_xlabel(r'$D$', fontsize=IF, labelpad=-8.5)
 for sp in ia.spines.values(): sp.set_linewidth(1.0)

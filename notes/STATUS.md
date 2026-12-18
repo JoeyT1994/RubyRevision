@@ -84,3 +84,8 @@ blue `\rev` colour with black. Data live on ceph: `/mnt/home/jtindall/ceph/Data/
 - Old D = 256 scan (step 0.01, job 7691624) cancelled and its data deleted, with the prec_test* diagnostics.
 - New scan: job 7731710, 65 fields, D = 256, step 0.005, to beta = 206 (plateau fields first), 4 at a time, ~30 h each,
   ~20 days. Output ceph .../Resubmission/scan256. For Fig. 3 (all panels) at D = 256.
+- D = 64 h = 0 done: s_BP/s_LC = 0.0332/0.0359. Fig. 1C inset now drawn from the new series (fig1.py, h0_series).
+  Table S1 and the SM sentence quoting D = 196 not yet changed: the h = 2.25 columns are still the old protocol.
+- Workstation (systemd units ruby-h0cont, ruby-h225; code/simulation/speed/local_queue.sh): h = 0 D = 128, 64, 16 to
+  beta = 206 (Fig. 1 main curves); h = 2.25 D = 64-144 to beta = 106 (Table S1). Logs code/simulation/logs/local_*.log.
+- Slurm 7731740: D = 256 h = 0, beta 106 -> 206 (was waiting on the GPU quota).
