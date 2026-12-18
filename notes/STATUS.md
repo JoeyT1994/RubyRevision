@@ -76,3 +76,11 @@ blue `\rev` colour with black. Data live on ceph: `/mnt/home/jtindall/ceph/Data/
 
 ## 2026-12-09: double-layer CTMRG check dropped
 - User decision: no further double-layer CTMRG thermal check (jobs 7631588-90 had timed out with empty logs). Instrumented scripts in analysis/julia/gs_ctmrg/ are kept but not run. Paper does not rely on it.
+
+## Update 2026-12-18
+- One protocol for all new data: fast code, step 0.005, Float64 readout. h = 0 series (D = 64-256, beta 0 -> 106) in
+  ceph .../Resubmission/h0_consistent/dt0.005: s_BP / s_LC at T = 0.01 = 0.0427/0.0455 (96), 0.0440/0.0469 (128),
+  0.0450/0.0480 (144), 0.0464/0.0495 (196), 0.0468/0.0500 (256); D = 64 s_BP 0.0332, LC run in progress (unit h0c-D64).
+- Old D = 256 scan (step 0.01, job 7691624) cancelled and its data deleted, with the prec_test* diagnostics.
+- New scan: job 7731710, 65 fields, D = 256, step 0.005, to beta = 206 (plateau fields first), 4 at a time, ~30 h each,
+  ~20 days. Output ceph .../Resubmission/scan256. For Fig. 3 (all panels) at D = 256.
