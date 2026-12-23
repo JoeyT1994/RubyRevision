@@ -89,3 +89,12 @@ blue `\rev` colour with black. Data live on ceph: `/mnt/home/jtindall/ceph/Data/
 - Workstation (systemd units ruby-h0cont, ruby-h225; code/simulation/speed/local_queue.sh): h = 0 D = 128, 64, 16 to
   beta = 206 (Fig. 1 main curves); h = 2.25 D = 64-144 to beta = 106 (Table S1). Logs code/simulation/logs/local_*.log.
 - Slurm 7731740: D = 256 h = 0, beta 106 -> 206 (was waiting on the GPU quota).
+
+## Update 2026-12-23
+- Scan 7731710: 13 of 65 fields done (30 h or 41.5 h per field depending on the node), 4 running; ~20 more days.
+- All workstation runs and the D = 256 h = 0 continuation (7731740) finished. Fig. 1 inset and heat-capacity panel now
+  from the new protocol (fig1.py: load_h0, h0_series); Delta_s fit gives 0.222.
+- Fig. 1C main curve (D = 128 with loop correction at all T) still old data: dense-LC D = 128 run started (unit ruby-lc128,
+  ceph .../h0_consistent/dt0.005_lc128).
+- New-protocol values at T = 0.01, h = 2.25 (e, s_BP, s_LC): 64: -0.7150132 0.1143 0.1145; 96: -0.7150289 0.1156 0.1158;
+  128: -0.7150355 0.1161 0.1164; 144: -0.7150383 0.1161 0.1165. D = 196 and the D = 256 loop correction at T = 0.01 missing.

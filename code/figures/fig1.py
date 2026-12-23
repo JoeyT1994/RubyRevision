@@ -167,23 +167,15 @@ IF = 8.8                      # one size for all inset and legend text
 # ================= C: entropy density =================
 def at(r, key, T):
     ok = np.isfinite(r[key]); return r[key][ok][np.argmin(abs(r['betas'][ok] - 1 / T))]
-R256 = RESUB + '/'
-def load_256():
-    """D = 256 at h = 0: one cooling run (beta 0 -> 110, continued from its checkpoint with the BP messages to 206).
-    The energy is measured on a non-uniform grid (d beta = 0.04 below beta = 10, 0.2 above), so C_v is differentiated on
-    the actual grid. The loop correction s_LC = s + Delta - beta dDelta/dbeta is evaluated at the centre of the windows
-    where the loop weight was sampled (beta = 106 and 200; quadratic fit of Delta(beta) over each window)."""
-    fs = [np.load(R256 + 'clean256/Fresh_Chi256h0.0Beta%s_F32_2ndorder_fast.npz' % w) for w in ('0.0to110.0', '110.0to206.0')]
-    b = np.concatenate([f['betas'] for f in fs]); e = np.concatenate([f['bp_es'] for f in fs])
+import glob
+def load_h0(D):
+    """h = 0 cooling run at bond dimension D (step 0.005, Float64 readout; continued runs are joined). The energy is
+    measured on a non-uniform grid (d beta = 0.02 below beta = 10, 0.2 above), so C_v is differentiated on the actual grid."""
+    fs = sorted(glob.glob(RESUB + '/h0_consistent/dt0.005/Fresh_Chi%dh0.0Beta*_fast.npz' % D), key=lambda f: float(f.split('Beta')[1].split('to')[0]))
+    b = np.concatenate([np.load(f)['betas'] for f in fs]); e = np.concatenate([np.load(f)['bp_es'] for f in fs])
     k = np.r_[True, np.diff(b) > 1e-9]; b, e = b[k], e[k]
     cv = -b ** 2 * np.gradient(e, b, edge_order=2); hi = b >= 10; cv[hi] = savgol_filter(cv[hi], 21, 2)
-    s = np.log(2) + b * e - cumulative_trapezoid(e, b, initial=0)
-    lc = {}
-    for f, lo, hi_ in ((np.load(R256 + 'lcwin256/Fresh_Chi256h0.0Beta100.0to112.0_F32_2ndorder_fast.npz'), 100, 112), (fs[1], 194, 206)):
-        bb, dl = f['betas'], f['delta_lc'] / 3; m = np.isfinite(dl) & (bb >= lo - 1e-9) & (bb <= hi_ + 1e-9)
-        c = np.polyfit(bb[m], dl[m], 2); bc = 0.5 * (lo + hi_)
-        lc[bc] = np.interp(bc, b, s) + np.polyval(c, bc) - bc * np.polyval(np.polyder(c), bc)
-    return dict(betas=b, e=e, cv=cv, s=s, lc=lc)   # inset (T = 0.01J): s_BP(100) + the correction term from beta = 106
+    return dict(betas=b, e=e, cv=cv, s=np.log(2) + b * e - cumulative_trapezoid(e, b, initial=0))
 H0_DS = (64, 96, 128, 144, 196, 256)
 def h0_series(D, B=100.0):
     """h = 0 series, one protocol for every D (step 0.005, Float64 readout): s_BP and s_LC at T = 0.01J; the loop
@@ -192,7 +184,7 @@ def h0_series(D, B=100.0):
     s = np.interp(B, b, np.log(2) + b * e - cumulative_trapezoid(e, b, initial=0))
     dl = d['delta_lc'] / 3; m = np.isfinite(dl) & (b >= 94 - 1e-9); c = np.polyfit(b[m], dl[m], 1)
     return s, s + np.polyval(c, B) - B * c[0]
-r256 = load_256()
+r256 = load_h0(256)
 runs = {64: load_run(64, '0.0', '200.0'), 96: load_run(96, '0.0', '200.0'), 128: load_run(128, '0.0', '200.0'), 144: load_run(144, '0.0', '100.0'), 196: load_196('0.0')}
 ax = fig.add_subplot(gs[2]); r = runs[128]; T = 1 / r['betas'][1:]
 ax.axhline(np.log(2), color=GREY, lw=1.3, ls='--'); ax.text(8, np.log(2) + 0.012, r'$\ln 2$', ha='right', va='bottom', fontsize=9)
@@ -214,10 +206,10 @@ letter(ax, 'C', dx=-0.03)
 
 # ================= D: heat capacity =================
 ax = fig.add_subplot(gs[3])
-cruns = {16: ('100.0', 'ComputedLogZ'), 64: ('200.0', 'V2'), 128: ('200.0', 'V2'), 256: None}
+cruns = (16, 64, 128, 256)
 cols = dict(zip(cruns, [sns.color_palette('rocket', as_cmap=True)(x) for x in np.linspace(0.05, 0.7, 4)]))
-for D, (bm, kind) in ((D, v or (None, None)) for D, v in cruns.items()):
-    r = r256 if D == 256 else load_run(D, '0.0', bm, kind=kind); T = 1 / r['betas'][1:]; ax.plot(T, r['cv'][1:], color=cols[D], lw=1.5, label=r'$%d$' % D)
+for D in cruns:
+    r = load_h0(D); T = 1 / r['betas'][1:]; ax.plot(T, r['cv'][1:], color=cols[D], lw=1.5, label=r'$%d$' % D)
 ax.set_xscale('log'); ax.set(xlim=(5e-3, 10), ylim=(-0.01, 0.65), xlabel=r'Temperature $T/J$'); ax.set_yticks([0, 0.2, 0.4, 0.6]); ax.set_xticks([1e-2, 1e-1, 1, 10]); ax.set_title('Heat Capacity')
 ax.legend(loc='upper left', title=r'$D$', title_fontsize=IF, handlelength=0.8, borderpad=0.25, labelspacing=0.12, fontsize=IF, handletextpad=0.35, borderaxespad=0.25)
 r = r256; b = r['betas']; m = (b > 20) & (b < 40)
