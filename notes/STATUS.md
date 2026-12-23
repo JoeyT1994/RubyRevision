@@ -98,3 +98,6 @@ blue `\rev` colour with black. Data live on ceph: `/mnt/home/jtindall/ceph/Data/
   ceph .../h0_consistent/dt0.005_lc128).
 - New-protocol values at T = 0.01, h = 2.25 (e, s_BP, s_LC): 64: -0.7150132 0.1143 0.1145; 96: -0.7150289 0.1156 0.1158;
   128: -0.7150355 0.1161 0.1164; 144: -0.7150383 0.1161 0.1165. D = 196 and the D = 256 loop correction at T = 0.01 missing.
+- Slurm 7773793 (D = 196) and 7773794 (D = 256): h = 2.25, beta 0 -> 106, for Table S1 (h225.sbatch).
+- code/figures/fig3_d256.py: Fig. 3 from the D = 256 scan, skips unfinished fields, writes preview/Fig4_stab_D256.pdf.
+  First fields: m_z = 0 gaps 0.236 (h = 0.1) -> 0.189 (0.2), slope -0.47; carrier spin 0.52-0.56 (h = 0.075-0.225).
